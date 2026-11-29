@@ -8,7 +8,8 @@ namespace CheckmateAcademy.Infrastructure.Mappers
         public static CourseProgressData ToData(
             CourseProgress progress,
             int userId,
-            int courseId)
+            int courseId,
+            DateTime? lastAccessedAt)
         {
             ArgumentNullException.ThrowIfNull(progress);
 
@@ -17,7 +18,8 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 courseId,
                 progress.LessonsProgress
                     .Select(LessonProgressMapper.ToData)
-                    .ToList()
+                    .ToList(),
+                lastAccessedAt
             );
         }
 

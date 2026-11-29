@@ -1,3 +1,201 @@
 [
-
+  {
+    "UserId": 1,
+    "TaskId": 1,
+    "CurrentBoard": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 7,
+        "Column": 7,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      }
+    ],
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 2,
+    "CurrentBoard": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Knight",
+        "Color": "White",
+        "Row": 4,
+        "Column": 4,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 5,
+        "HasMoved": false
+      }
+    ],
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 3,
+    "CurrentBoard": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Bishop",
+        "Color": "White",
+        "Row": 3,
+        "Column": 3,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      }
+    ],
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 4,
+    "CurrentBoard": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "White",
+        "Row": 7,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Pawn",
+        "Color": "Black",
+        "Row": 7,
+        "Column": 8,
+        "HasMoved": false
+      }
+    ],
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 5,
+    "CurrentBoard": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 5,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 4,
+        "Column": 4,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "White",
+        "Row": 1,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 5,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 1,
+        "HasMoved": false
+      }
+    ],
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CompletedAt": null
+  }
 ]

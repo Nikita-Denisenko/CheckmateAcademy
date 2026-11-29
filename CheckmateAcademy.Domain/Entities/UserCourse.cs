@@ -7,8 +7,9 @@ namespace CheckmateAcademy.Domain.Entities
         public int UserId { get; }
         public int CourseId { get; }
         public CourseProgress Progress { get; private set; } = null!;
+        public DateTime? LastAccessedAt { get; private set; }
 
-        public UserCourse(int userId, int courseId, CourseProgress progress)
+        public UserCourse(int userId, int courseId, CourseProgress progress, DateTime? lastAccessedAt)
         {
             if (userId <= 0)
                 throw new ArgumentException("User ID must be greater than zero.", nameof(userId));
@@ -20,6 +21,12 @@ namespace CheckmateAcademy.Domain.Entities
             UserId = userId;
             CourseId = courseId;
             Progress = progress;
+            LastAccessedAt = lastAccessedAt;
+        }
+
+        public void RegisterActivity()
+        {
+            LastAccessedAt = DateTime.UtcNow;
         }
     }
 }

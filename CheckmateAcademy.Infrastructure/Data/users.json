@@ -1,15 +1,15 @@
 [
   {
     "Id": 1,
-    "Name": "Иванов",
-    "Surname": "Иван",
-    "BirthDate": "2008-01-19T00:00:00",
+    "Name": "Иван",
+    "Surname": "Иванов",
+    "BirthDate": "2010-05-15T00:00:00",
     "AboutInfo": null,
     "AvatarUrl": null,
     "FideRating": null,
     "RusRating": null,
-    "Email": "ivanov19@mail.ru",
-    "PasswordHash": "pbkdf2-sha256$600000$9H1sZMOif5M/AJrXYZ1Mrg==$TMbdthtPDBxwc8TPobXwu6GM3yVVPsM/CZFsqUq6SWY=",
+    "Email": "ivanov10@mail.ru",
+    "PasswordHash": "pbkdf2-sha256$600000$9op8CvWetiM1hblBOqbUMA==$pzu+QSvMJr94KPmHK1+F5cZ8M5LBC1qYf1A52asodUc=",
     "Role": "Customer"
   }
 ]

@@ -12,7 +12,8 @@ namespace CheckmateAcademy.Infrastructure.Mappers
             return CourseProgressMapper.ToData(
                 userCourse.Progress,
                 userCourse.UserId,
-                userCourse.CourseId
+                userCourse.CourseId,
+                userCourse.LastAccessedAt
             );
         }
 
@@ -23,7 +24,8 @@ namespace CheckmateAcademy.Infrastructure.Mappers
             return new UserCourse(
                 data.UserId,
                 data.CourseId,
-                CourseProgressMapper.ToDomain(data)
+                CourseProgressMapper.ToDomain(data),
+                data.LastAccessedAt
             );
         }
     }

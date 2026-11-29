@@ -4,116 +4,457 @@
         Title="Checkmate Academy"
         Width="1440"
         Height="900"
-        MinWidth="1050"
-        MinHeight="700"
+        MinWidth="1230"
+        MinHeight="800"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource AppBackground}"
-        Foreground="{StaticResource PrimaryTextBrush}">
+        Background="#080F1D"
+        Foreground="#F1F5F9"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
 
-    <Grid>
+    <Window.Resources>
+        <SolidColorBrush x:Key="AppBackground" Color="#080F1D"/>
+        <SolidColorBrush x:Key="SidebarBackground" Color="#0B1424"/>
+        <SolidColorBrush x:Key="CardBackground" Color="#111E33"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#263B5B"/>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#A8B9D2"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#60A5FA"/>
+
+        <Style x:Key="LogoButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="LogoBorder"
+                                Background="Transparent"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="LogoBorder" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="LogoBorder" Property="Opacity" Value="0.72"/>
+                                <Setter TargetName="LogoBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavigationButton" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="#B8C9DF"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#172D50"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#31558B"/>
+                                <Setter Property="Foreground" Value="#F8FAFC"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1D3B66"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#60A5FA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopIconButton" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Background" Value="#14243B"/>
+            <Setter Property="Foreground" Value="#C5D8EF"/>
+            <Setter Property="BorderBrush" Value="#304B70"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="13"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1D3B66"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#60A5FA"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonBorder"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1.04" Duration="0:0:0.18"/>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonBorder"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1.04" Duration="0:0:0.18"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonBorder"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             To="1" Duration="0:0:0.18"/>
+                                            <DoubleAnimation Storyboard.TargetName="ButtonBorder"
+                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             To="1" Duration="0:0:0.18"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ProfileCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#172D50"/>
+                    <Setter Property="BorderBrush" Value="#31558B"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource AppBackground}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="245"/>
+            <ColumnDefinition Width="246"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая панель -->
         <Border Grid.Column="0"
                 Background="{StaticResource SidebarBackground}"
-                BorderBrush="{StaticResource BorderBrush}"
+                BorderBrush="#1E2D45"
                 BorderThickness="0,0,1,0">
+            <Grid Margin="19,24,19,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="35"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-            <DockPanel Margin="18">
+                <Button Grid.Row="0"
+                        Style="{StaticResource LogoButton}"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="Home">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="46" Height="46"
+                                CornerRadius="14"
+                                Background="#172D50"
+                                BorderBrush="#31558B"
+                                BorderThickness="1">
+                            <TextBlock Text="♛"
+                                       FontFamily="Segoe UI Symbol"
+                                       FontSize="30"
+                                       Foreground="#60A5FA"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="CHECKMATE"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="#F8FAFC"/>
+                            <TextBlock Text="ACADEMY"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="#60A5FA"
+                                       Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
 
-                <StackPanel DockPanel.Dock="Top"
-                            Margin="0,8,0,30">
-
-                    <TextBlock Text="CHECKMATE"
-                               FontSize="22"
+                <StackPanel Grid.Row="2">
+                    <TextBlock Text="МЕНЮ"
+                               FontSize="12"
                                FontWeight="Bold"
-                               Foreground="{StaticResource AccentBrush}"/>
+                               Foreground="#7189A9"
+                               Margin="12,0,0,12"/>
 
-                    <TextBlock Text="ACADEMY"
-                               Margin="0,3,0,0"
-                               FontSize="11"
-                               Foreground="{StaticResource SecondaryTextBrush}"/>
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Home">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⌂" FontSize="23" Width="34"/>
+                            <TextBlock Text="Главная" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Courses">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📖" FontSize="20" Width="34"
+                                       FontFamily="Segoe UI Emoji"/>
+                            <TextBlock Text="Курсы" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Tasks">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎯" FontSize="20" Width="34"
+                                       FontFamily="Segoe UI Emoji"/>
+                            <TextBlock Text="Задачи" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Bot">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎮" FontSize="20" Width="34"
+                                       FontFamily="Segoe UI Emoji"/>
+                            <TextBlock Text="Играть" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Study">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔍" FontSize="20" Width="34"
+                                       FontFamily="Segoe UI Emoji"/>
+                            <TextBlock Text="Анализ" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Studios">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="♟" FontSize="22" Width="34"
+                                       Foreground="#80B9F5"
+                                       FontFamily="Segoe UI Symbol"/>
+                            <TextBlock Text="Студии" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Top">
-
-                    <TextBlock Text="ОБУЧЕНИЕ"
-                               Margin="10,0,0,10"
-                               FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource MutedTextBrush}"/>
-
-                    <Button Content="Главная"
-                            Style="{StaticResource NavigationButton}"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Home"/>
-
-                    <Button Content="Курсы"
-                            Style="{StaticResource NavigationButton}"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Courses"/>
-
-                    <Button Content="Задачи"
-                            Style="{StaticResource NavigationButton}"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Tasks"/>
-
-                    <Button Content="Игра с ботом"
-                            Style="{StaticResource NavigationButton}"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Bot"/>
-
-                    <Button Content="Анализ партий"
-                            Style="{StaticResource NavigationButton}"
-                            Command="{Binding NavigateCommand}"
-                            CommandParameter="Study"/>
-                </StackPanel>
-
-                <Border DockPanel.Dock="Bottom"
-                        Background="{StaticResource CardBackground}"
-                        BorderBrush="{StaticResource BorderBrush}"
+                <Border Grid.Row="3"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,0,18"
+                        Background="#111E33"
+                        BorderBrush="#263B5B"
                         BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="12"
-                        Margin="0,20,0,0">
-
+                        CornerRadius="16"
+                        Padding="15">
                     <StackPanel>
-                        <TextBlock Text="Checkmate Academy"
-                                   FontWeight="SemiBold"/>
-
-                        <TextBlock Text="Шахматы без ограничений"
-                                   Margin="0,5,0,0"
+                        <TextBlock Text="ТВОЯ АКАДЕМИЯ"
                                    FontSize="11"
-                                   Foreground="{StaticResource SecondaryTextBrush}"/>
+                                   FontWeight="Bold"
+                                   Foreground="#60A5FA"/>
+                        <TextBlock Text="Становись сильнее с каждым ходом"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F8FAFC"
+                                   TextWrapping="Wrap"
+                                   Margin="0,9,0,6"/>
+                        <TextBlock Text="Изучай шахматы, решай задачи и анализируй свои партии."
+                                   FontSize="13"
+                                   Foreground="#A8B9D2"
+                                   TextWrapping="Wrap"
+                                   LineHeight="19"/>
                     </StackPanel>
                 </Border>
 
-            </DockPanel>
+                <Border Grid.Row="4"
+                        Background="#111E33"
+                        BorderBrush="#263B5B"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="11">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="39" Height="39"
+                                CornerRadius="12"
+                                Background="#172D50"
+                                BorderBrush="#31558B"
+                                BorderThickness="1">
+                            <TextBlock Text="♛"
+                                       FontFamily="Segoe UI Symbol"
+                                       FontSize="25"
+                                       Foreground="#60A5FA"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Checkmate Academy"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="#F8FAFC"/>
+                            <TextBlock Text="Твоя шахматная академия"
+           FontSize="11"
+           Foreground="#91A8C5"
+           Margin="0,3,0,0"
+           TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!-- Основная область -->
-        <Grid Grid.Column="1" Margin="32">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+        <Grid Grid.Column="1">
+            <Grid.Background>
+                <RadialGradientBrush Center="0.78,0.45"
+                                     GradientOrigin="0.78,0.45"
+                                     RadiusX="0.85"
+                                     RadiusY="0.9">
+                    <GradientStop Color="#18365D" Offset="0"/>
+                    <GradientStop Color="#0D1D34" Offset="0.5"/>
+                    <GradientStop Color="#080F1D" Offset="1"/>
+                </RadialGradientBrush>
+            </Grid.Background>
 
-            <StackPanel Grid.Row="0" Margin="0,0,0,26">
-                <TextBlock Text="{Binding PageTitle}"
-                           FontSize="28"
-                           FontWeight="SemiBold"/>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="80"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                <TextBlock Text="{Binding PageSubtitle}"
-                           Margin="0,7,0,0"
-                           FontSize="13"
-                           Foreground="{StaticResource SecondaryTextBrush}"/>
-            </StackPanel>
+                <Border Grid.Row="0"
+                        Background="#0B1424"
+                        BorderBrush="#1E2D45"
+                        BorderThickness="0,0,0,1">
+                    <Grid Margin="30,0,30,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-            <ContentControl Grid.Row="1"
-                            Content="{Binding CurrentView}"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PageTitle}"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="#F8FAFC"/>
+                            <TextBlock Text="{Binding PageSubtitle}"
+                                       FontSize="14"
+                                       Foreground="#A8B9D2"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button Style="{StaticResource TopIconButton}"
+                                    ToolTip="Уведомления"
+                                    Margin="0,0,17,0">
+                                <Grid Width="22" Height="24">
+                                    <Path Data="M10,1 C6.7,1 4.5,3.5 4.5,7 V11 L2,14 H18 L15.5,11 V7 C15.5,3.5 13.3,1 10,1 M8,17 C8.3,18.3 9,19 10,19 C11,19 11.7,18.3 12,17"
+                                          Stroke="#C5D8EF"
+                                          StrokeThickness="1.7"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          Stretch="Uniform"
+                                          Width="19"
+                                          Height="21"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                                    <Ellipse Width="7"
+                                             Height="7"
+                                             Fill="#60A5FA"
+                                             HorizontalAlignment="Right"
+                                             VerticalAlignment="Top"/>
+                                </Grid>
+                            </Button>
+
+                            <Border Width="1" Height="32"
+                                    Background="#263B5B"
+                                    Margin="0,0,17,0"/>
+
+                            <Border Style="{StaticResource ProfileCard}">
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Center">
+                                    <Border Width="42" Height="42"
+                                            CornerRadius="13"
+                                            Background="#172D50"
+                                            BorderBrush="#31558B"
+                                            BorderThickness="1">
+                                        <TextBlock Text="♛"
+                                                   FontFamily="Segoe UI Symbol"
+                                                   FontSize="28"
+                                                   Foreground="#60A5FA"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Margin="11,0,4,0"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="Профиль"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#F8FAFC"/>
+                                        <TextBlock Text="Мой аккаунт"
+                                                   FontSize="13"
+                                                   Foreground="#A8B9D2"
+                                                   Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ContentControl Grid.Row="1"
+                                Content="{Binding CurrentView}"
+                                Margin="0"/>
+            </Grid>
         </Grid>
     </Grid>
 </Window>

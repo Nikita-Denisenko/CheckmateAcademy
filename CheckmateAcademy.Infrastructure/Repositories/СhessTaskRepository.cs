@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace CheckmateAcademy.Infrastructure.Repositories
 {
-    public class TaskRepository : IChessTaskRepository
+    public class ChessTaskRepository : IChessTaskRepository
     {
         private readonly StorageOptions _storageOptions;
 
@@ -18,7 +18,7 @@ namespace CheckmateAcademy.Infrastructure.Repositories
             WriteIndented = true
         };
 
-        public TaskRepository(StorageOptions storageOptions)
+        public ChessTaskRepository(StorageOptions storageOptions)
         {
             _storageOptions = storageOptions
                 ?? throw new ArgumentNullException(nameof(storageOptions));

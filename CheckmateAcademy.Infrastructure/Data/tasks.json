@@ -1,3 +1,248 @@
 [
-
+  {
+    "Id": 1,
+    "Title": "Мат в один ход",
+    "Description": "Найди ход белых, который ставит мат чёрному королю.",
+    "StartPosition": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 7,
+        "Column": 7,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      }
+    ],
+    "Solution": [
+      {
+        "FromRow": 7,
+        "FromColumn": 7,
+        "ToRow": 7,
+        "ToColumn": 8,
+        "Type": "Move"
+      }
+    ],
+    "Difficulty": 1
+  },
+  {
+    "Id": 2,
+    "Title": "Вилка конём",
+    "Description": "Найди ход конём, который одновременно атакует короля и ферзя.",
+    "StartPosition": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Knight",
+        "Color": "White",
+        "Row": 4,
+        "Column": 4,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 5,
+        "HasMoved": false
+      }
+    ],
+    "Solution": [
+      {
+        "FromRow": 4,
+        "FromColumn": 4,
+        "ToRow": 6,
+        "ToColumn": 3,
+        "Type": "Move"
+      }
+    ],
+    "Difficulty": 2
+  },
+  {
+    "Id": 3,
+    "Title": "Связка фигуры",
+    "Description": "Найди ход слоном, создающий связку чёрной фигуры с королём.",
+    "StartPosition": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Bishop",
+        "Color": "White",
+        "Row": 3,
+        "Column": 3,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      }
+    ],
+    "Solution": [
+      {
+        "FromRow": 3,
+        "FromColumn": 3,
+        "ToRow": 4,
+        "ToColumn": 4,
+        "Type": "Move"
+      }
+    ],
+    "Difficulty": 3
+  },
+  {
+    "Id": 4,
+    "Title": "Мат в два хода",
+    "Description": "Найди последовательность из двух ходов, которая приводит к мату.",
+    "StartPosition": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "White",
+        "Row": 7,
+        "Column": 1,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "Pawn",
+        "Color": "Black",
+        "Row": 7,
+        "Column": 8,
+        "HasMoved": false
+      }
+    ],
+    "Solution": [
+      {
+        "FromRow": 6,
+        "FromColumn": 6,
+        "ToRow": 7,
+        "ToColumn": 7,
+        "Type": "Move"
+      },
+      {
+        "FromRow": 7,
+        "FromColumn": 1,
+        "ToRow": 7,
+        "ToColumn": 8,
+        "Type": "Move"
+      }
+    ],
+    "Difficulty": 4
+  },
+  {
+    "Id": 5,
+    "Title": "Тактическая комбинация",
+    "Description": "Найди лучший ход, позволяющий получить решающее материальное преимущество.",
+    "StartPosition": [
+      {
+        "Type": "King",
+        "Color": "White",
+        "Row": 1,
+        "Column": 5,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "White",
+        "Row": 4,
+        "Column": 4,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "White",
+        "Row": 1,
+        "Column": 8,
+        "HasMoved": false
+      },
+      {
+        "Type": "King",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 5,
+        "HasMoved": false
+      },
+      {
+        "Type": "Queen",
+        "Color": "Black",
+        "Row": 6,
+        "Column": 6,
+        "HasMoved": false
+      },
+      {
+        "Type": "Rook",
+        "Color": "Black",
+        "Row": 8,
+        "Column": 1,
+        "HasMoved": false
+      }
+    ],
+    "Solution": [
+      {
+        "FromRow": 4,
+        "FromColumn": 4,
+        "ToRow": 6,
+        "ToColumn": 6,
+        "Type": "Capture"
+      }
+    ],
+    "Difficulty": 5
+  }
 ]

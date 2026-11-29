@@ -1,5 +1,4 @@
-﻿
-using CheckmateAcademy.Application.Configuration;
+﻿using CheckmateAcademy.Application.Configuration;
 using CheckmateAcademy.Application.DTOs.Requests.Auth;
 using CheckmateAcademy.Application.DTOs.Responses.Auth;
 using CheckmateAcademy.Application.Interfaces.Repositories;
@@ -14,17 +13,23 @@ namespace CheckmateAcademy.Application.Services
     public class AuthService : IAuthService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IChessTaskRepository _chessTaskRepository;
+        private readonly IUserTaskProgressRepository _userTaskProgressRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ICurrentUserService _currentUserService;
         private readonly AuthenticationOptions _authenticationOptions;
 
         public AuthService(
             IUserRepository userRepository,
+            IChessTaskRepository chessTaskRepository,
+            IUserTaskProgressRepository userTaskProgressRepository,
             IPasswordHasher passwordHasher,
             ICurrentUserService currentUserService,
             IOptions<AuthenticationOptions> authenticationOptions)
         {
             _userRepository = userRepository;
+            _chessTaskRepository = chessTaskRepository;
+            _userTaskProgressRepository = userTaskProgressRepository;
             _passwordHasher = passwordHasher;
             _currentUserService = currentUserService;
             _authenticationOptions = authenticationOptions.Value;
@@ -61,6 +66,19 @@ namespace CheckmateAcademy.Application.Services
                 role);
 
             await _userRepository.CreateUserAsync(user, ct);
+
+            var tasks = await _chessTaskRepository.GetAllChessTasksAsync(ct);
+
+            var progresses = UserFactory.CreateInitialTaskProgresses(
+                user.Id,
+                tasks);
+
+            foreach (var progress in progresses)
+            {
+                await _userTaskProgressRepository.CreateUserTaskProgressAsync(
+                    progress,
+                    ct);
+            }
 
             _currentUserService.SetCurrentUser(user.Id, user.Account.Role);
 

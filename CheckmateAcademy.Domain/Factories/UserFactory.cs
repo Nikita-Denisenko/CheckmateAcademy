@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Domain.Entities;
+﻿
+using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Profile;
 
@@ -34,6 +35,17 @@ namespace CheckmateAcademy.Domain.Factories
                 role);
 
             return new User(id, profile, account);
+        }
+
+        public static List<UserTaskProgress> CreateInitialTaskProgresses(
+            int userId,
+            IEnumerable<ChessTask> tasks)
+        {
+            ArgumentNullException.ThrowIfNull(tasks);
+
+            return tasks
+                .Select(task => new UserTaskProgress(userId, task))
+                .ToList();
         }
     }
 }

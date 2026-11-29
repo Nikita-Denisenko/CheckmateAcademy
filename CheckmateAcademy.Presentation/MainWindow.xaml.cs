@@ -1,15 +1,13 @@
-﻿
-using System.Windows;
+﻿using System.Windows;
 using CheckmateAcademy.Presentation.ViewModels;
 
-namespace CheckmateAcademy.Presentation
+namespace CheckmateAcademy.Presentation;
+
+public partial class MainWindow : Window
 {
-    public partial class MainWindow : Window
+    public MainWindow(MainViewModel viewModel)
     {
-        public MainWindow()
-        {
-            InitializeComponent();
-            DataContext = new MainViewModel();
-        }
+        InitializeComponent();
+        DataContext = viewModel;
     }
 }

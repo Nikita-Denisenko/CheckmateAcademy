@@ -99,9 +99,13 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             {
                 ShowError(exception.Message);
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                ShowError("Не удалось создать аккаунт. Попробуйте позже.");
+                MessageBox.Show(
+                    exception.ToString(),
+                    "Registration error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {
