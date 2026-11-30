@@ -1,13 +1,13 @@
 [
   {
     "Id": 1,
-    "Name": "Иван",
+    "Name": "Вася",
     "Surname": "Иванов",
     "BirthDate": "2010-05-15T00:00:00",
-    "AboutInfo": null,
+    "AboutInfo": "Я Вася. Мне 16 лет. Я очень люблю играть в шахматы.\r\nЗанимаюсь ими 3 года\r\nЖиву в России",
     "AvatarUrl": null,
-    "FideRating": null,
-    "RusRating": null,
+    "FideRating": 1640,
+    "RusRating": 1520,
     "Email": "ivanov10@mail.ru",
     "PasswordHash": "pbkdf2-sha256$600000$9op8CvWetiM1hblBOqbUMA==$pzu+QSvMJr94KPmHK1+F5cZ8M5LBC1qYf1A52asodUc=",
     "Role": "Customer"

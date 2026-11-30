@@ -4,8 +4,8 @@
         Title="Checkmate Academy"
         Width="1440"
         Height="900"
-        MinWidth="1230"
-        MinHeight="800"
+        MinWidth="1320"
+        MinHeight="850"
         WindowStartupLocation="CenterScreen"
         Background="#080F1D"
         Foreground="#F1F5F9"
@@ -156,18 +156,40 @@
             </Setter>
         </Style>
 
-        <Style x:Key="ProfileCard" TargetType="{x:Type Border}">
+        <Style x:Key="ProfileMenuButton" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="8,6"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#172D50"/>
-                    <Setter Property="BorderBrush" Value="#31558B"/>
-                </Trigger>
-            </Style.Triggers>
+            <Setter Property="Foreground" Value="#D7E5F6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,11"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="MenuBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MenuBorder" Property="Background" Value="#1B3456"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="MenuBorder" Property="Background" Value="#234675"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#64748B"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -341,10 +363,10 @@
                                        FontWeight="SemiBold"
                                        Foreground="#F8FAFC"/>
                             <TextBlock Text="Твоя шахматная академия"
-           FontSize="11"
-           Foreground="#91A8C5"
-           Margin="0,3,0,0"
-           TextWrapping="Wrap"/>
+                                       FontSize="11"
+                                       Foreground="#91A8C5"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -419,34 +441,80 @@
                                     Background="#263B5B"
                                     Margin="0,0,17,0"/>
 
-                            <Border Style="{StaticResource ProfileCard}">
-                                <StackPanel Orientation="Horizontal"
-                                            VerticalAlignment="Center">
-                                    <Border Width="42" Height="42"
-                                            CornerRadius="13"
-                                            Background="#172D50"
-                                            BorderBrush="#31558B"
-                                            BorderThickness="1">
-                                        <TextBlock Text="♛"
-                                                   FontFamily="Segoe UI Symbol"
-                                                   FontSize="28"
-                                                   Foreground="#60A5FA"
-                                                   HorizontalAlignment="Center"
+                            <Grid Width="174" Height="56">
+                                <ToggleButton x:Name="ProfileButton"
+                                              Width="174"
+                                              Height="56"
+                                              HorizontalAlignment="Right"
+                                              VerticalAlignment="Center"
+                                              Background="Transparent"
+                                              BorderThickness="0"
+                                              Padding="0"
+                                              Cursor="Hand"
+                                              Checked="ProfileButton_Checked"
+                                              Unchecked="ProfileButton_Unchecked">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                            <Border x:Name="ProfileBorder"
+                                                    Background="Transparent"
+                                                    BorderBrush="Transparent"
+                                                    BorderThickness="1"
+                                                    CornerRadius="14"
+                                                    Padding="8,6">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ProfileBorder" Property="Background" Value="#172D50"/>
+                                                    <Setter TargetName="ProfileBorder" Property="BorderBrush" Value="#31558B"/>
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="ProfileBorder" Property="Background" Value="#172D50"/>
+                                                    <Setter TargetName="ProfileBorder" Property="BorderBrush" Value="#60A5FA"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="42"
+                                                Height="42"
+                                                CornerRadius="13"
+                                                Background="#172D50"
+                                                BorderBrush="#31558B"
+                                                BorderThickness="1"
+                                                ClipToBounds="True">
+                                            <Grid>
+                                                <TextBlock x:Name="ProfileMenuAvatarPlaceholder"
+                                                           Text="♛"
+                                                           FontFamily="Segoe UI Symbol"
+                                                           FontSize="28"
+                                                           Foreground="#60A5FA"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+
+                                                <Image x:Name="ProfileMenuAvatarImage"
+                                                       Stretch="UniformToFill"
+                                                       Visibility="Collapsed"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="Профиль"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#F8FAFC"/>
+                                            <TextBlock Text="Мой аккаунт"
+                                                       FontSize="13"
+                                                       Foreground="#A8B9D2"
+                                                       Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Text="⌄"
+                                                   FontSize="16"
+                                                   Foreground="#8FB8E8"
+                                                   Margin="7,0,0,0"
                                                    VerticalAlignment="Center"/>
-                                    </Border>
-                                    <StackPanel Margin="11,0,4,0"
-                                                VerticalAlignment="Center">
-                                        <TextBlock Text="Профиль"
-                                                   FontSize="14"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#F8FAFC"/>
-                                        <TextBlock Text="Мой аккаунт"
-                                                   FontSize="13"
-                                                   Foreground="#A8B9D2"
-                                                   Margin="0,3,0,0"/>
                                     </StackPanel>
-                                </StackPanel>
-                            </Border>
+                                </ToggleButton>
+                            </Grid>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -454,6 +522,79 @@
                 <ContentControl Grid.Row="1"
                                 Content="{Binding CurrentView}"
                                 Margin="0"/>
+
+                <Grid Grid.RowSpan="2"
+                      Panel.ZIndex="100"
+                      IsHitTestVisible="True">
+                    <Border x:Name="ProfileDropdown"
+                            Width="224"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,68,30,0"
+                            Visibility="Collapsed"
+                            Opacity="0"
+                            Background="#101E32"
+                            BorderBrush="#315078"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="8"
+                            RenderTransformOrigin="0.5,0">
+                        <Border.RenderTransform>
+                            <TranslateTransform Y="-7"/>
+                        </Border.RenderTransform>
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="24"
+                                              ShadowDepth="7"
+                                              Direction="270"
+                                              Color="#020817"
+                                              Opacity="0.45"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="АККАУНТ"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="#7189A9"
+                                       Margin="12,8,0,8"/>
+                            <Button Style="{StaticResource ProfileMenuButton}"
+                                    Click="ProfileMenuItem_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="♛"
+                                               FontFamily="Segoe UI Symbol"
+                                               FontSize="19"
+                                               Foreground="#60A5FA"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="Мой профиль"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2"
+                                               Text="›"
+                                               FontSize="20"
+                                               Foreground="#7189A9"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+                            <Button Style="{StaticResource ProfileMenuButton}" IsEnabled="False">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⚙" FontSize="18" Foreground="#91A8C5" Width="30"/>
+                                    <TextBlock Text="Настройки" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Border Height="1" Background="#263B5B" Margin="7,7"/>
+                            <Button Style="{StaticResource ProfileMenuButton}" IsEnabled="False">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="↪" FontSize="20" Foreground="#91A8C5" Width="30"/>
+                                    <TextBlock Text="Выйти" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

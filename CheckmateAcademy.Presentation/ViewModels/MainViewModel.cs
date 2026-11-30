@@ -1,8 +1,10 @@
-﻿using System.ComponentModel;
+﻿
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CheckmateAcademy.Application.Interfaces.Services;
 using CheckmateAcademy.Presentation.Views;
+using CheckmateAcademy.Presentation.Views.Auth;
 
 namespace CheckmateAcademy.Presentation.ViewModels;
 
@@ -10,6 +12,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly IDashboardService _dashboardService;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IUserService _userService;
 
     private object? _currentView;
     private string _pageTitle = "Главная";
@@ -51,10 +54,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public MainViewModel(
         IDashboardService dashboardService,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        IUserService userService)
     {
         _dashboardService = dashboardService;
         _currentUserService = currentUserService;
+        _userService = userService;
 
         NavigateCommand = new RelayCommand(Navigate);
 
@@ -76,6 +81,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "Tasks" => new TasksView(),
             "Bot" => new BotView(),
             "Study" => new StudyView(),
+
+            "Profile" => new ProfileView(
+                _userService,
+                _currentUserService),
+
             _ => null
         };
 
@@ -89,6 +99,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "Tasks" => ("Задачи", "Развивай тактическое мышление"),
             "Bot" => ("Игра с ботом", "Тренируйся против компьютерных соперников"),
             "Study" => ("Анализ партий", "Исследуй позиции и разбирай варианты ходов"),
+            "Profile" => ("Мой профиль", "Твоя шахматная история и достижения"),
             _ => (PageTitle, PageSubtitle)
         };
 
