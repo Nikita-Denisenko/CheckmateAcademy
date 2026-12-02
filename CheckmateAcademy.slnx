@@ -3,4 +3,5 @@
   <Project Path="CheckmateAcademy.Domain/CheckmateAcademy.Domain.csproj" />
   <Project Path="CheckmateAcademy.Infrastructure/CheckmateAcademy.Infrastructure.csproj" />
   <Project Path="CheckmateAcademy.Presentation/CheckmateAcademy.Presentation.csproj" />
+  <Project Path="CheckmateAcademy.Tests/CheckmateAcademy.Tests.csproj" />
 </Solution>

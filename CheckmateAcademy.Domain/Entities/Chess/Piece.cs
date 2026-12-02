@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Domain.Enums;
+﻿
+using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
 
 namespace CheckmateAcademy.Domain.Entities.Chess
@@ -8,10 +9,9 @@ namespace CheckmateAcademy.Domain.Entities.Chess
         public Color Color { get; }
         public BoardPosition Position { get; private set; }
         public abstract string Name { get; }
-
         public bool HasMoved { get; private set; }
 
-        public Piece(Color color, BoardPosition position)
+        protected Piece(Color color, BoardPosition position)
         {
             Color = color;
             Position = position;
@@ -23,17 +23,15 @@ namespace CheckmateAcademy.Domain.Entities.Chess
             HasMoved = true;
         }
 
-        internal void SetPositionForSimulation(BoardPosition position)
-        {
-            Position = position;
-        }
-
-        public void RestoreState(
-            BoardPosition position,
-            bool hasMoved)
+        internal void RestoreState(BoardPosition position, bool hasMoved)
         {
             Position = position;
             HasMoved = hasMoved;
+        }
+
+        internal void SetPositionForSimulation(BoardPosition position)
+        {
+            Position = position;
         }
 
         public abstract bool IsValidMove(BoardPosition newPosition);
@@ -41,3 +39,4 @@ namespace CheckmateAcademy.Domain.Entities.Chess
         public virtual bool CanJumpOverPieces => false;
     }
 }
+

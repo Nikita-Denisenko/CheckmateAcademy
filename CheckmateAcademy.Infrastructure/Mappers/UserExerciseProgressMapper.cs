@@ -1,146 +1,151 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
 using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
 
-namespace CheckmateAcademy.Infrastructure.Mappers
+namespace CheckmateAcademy.Infrastructure.Mappers;
+
+public static class UserExerciseProgressMapper
 {
-    public static class UserExerciseProgressMapper
+    public static UserExerciseProgressData ToData(
+        UserExerciseProgress progress)
     {
-        public static UserExerciseProgressData ToData(
-            UserExerciseProgress progress)
+        ArgumentNullException.ThrowIfNull(progress);
+
+        ChessPosition position = progress.CurrentBoard.Position;
+
+        return new UserExerciseProgressData
         {
-            ArgumentNullException.ThrowIfNull(progress);
+            UserId = progress.UserId,
+            ExerciseId = progress.ExerciseId,
 
-            return new UserExerciseProgressData
-            {
-                UserId = progress.UserId,
-                ExerciseId = progress.ExerciseId,
-
-                CurrentBoard = progress.CurrentBoard.Pieces
-                    .Select(piece => new PieceSetupData
-                    {
-                        Type = piece.GetType().Name,
-                        Color = piece.Color.ToString(),
-                        Row = piece.Position.Row,
-                        Column = piece.Position.Column,
-                        HasMoved = piece.HasMoved
-                    })
-                    .ToList(),
-
-                LastMove = progress.CurrentBoard.LastMove == null
-                    ? null
-                    : new GameMoveData
-                    {
-                        FromRow = progress.CurrentBoard.LastMove.From.Row,
-                        FromColumn = progress.CurrentBoard.LastMove.From.Column,
-                        ToRow = progress.CurrentBoard.LastMove.To.Row,
-                        ToColumn = progress.CurrentBoard.LastMove.To.Column,
-                        Type = progress.CurrentBoard.LastMove.Type.ToString(),
-                        PieceType = progress.CurrentBoard.LastMove.Piece.GetType().Name,
-                        PieceColor = progress.CurrentBoard.LastMove.Piece.Color.ToString()
-                    },
-
-                AttemptsCount = progress.AttemptsCount,
-                Status = progress.Status.ToString(),
-                StartedAt = progress.StartedAt,
-                CompletedAt = progress.CompletedAt
-            };
-        }
-
-        public static UserExerciseProgress ToDomain(
-            UserExerciseProgressData data,
-            Exercise exercise)
-        {
-            ArgumentNullException.ThrowIfNull(data);
-            ArgumentNullException.ThrowIfNull(exercise);
-
-            if (data.ExerciseId != exercise.Id)
-            {
-                throw new ArgumentException(
-                    "Exercise ID does not match progress data.",
-                    nameof(exercise));
-            }
-
-            var pieces = data.CurrentBoard
-                .Select(piece => new PieceSetup
+            CurrentBoard = progress.CurrentBoard.Pieces
+                .Select(piece => new PieceSetupData
                 {
-                    Type = Enum.Parse<PieceType>(
-                        piece.Type,
-                        ignoreCase: true),
-
-                    Color = Enum.Parse<Color>(
-                        piece.Color,
-                        ignoreCase: true),
-
-                    Position = new BoardPosition(
-                        piece.Row,
-                        piece.Column),
-
+                    Type = piece switch
+                    {
+                        Pawn => PieceType.Pawn.ToString(),
+                        Rook => PieceType.Rook.ToString(),
+                        Knight => PieceType.Knight.ToString(),
+                        Bishop => PieceType.Bishop.ToString(),
+                        Queen => PieceType.Queen.ToString(),
+                        King => PieceType.King.ToString(),
+                        _ => throw new InvalidOperationException(
+                            $"Unsupported chess piece type: {piece.GetType().Name}")
+                    },
+                    Color = piece.Color.ToString(),
+                    Row = piece.Position.Row,
+                    Column = piece.Position.Column,
                     HasMoved = piece.HasMoved
                 })
-                .ToList();
+                .ToList(),
 
-            var setup = new ChessBoardSetup(pieces);
-
-            BoardPosition? lastMoveFrom = null;
-            BoardPosition? lastMoveTo = null;
-            MoveType? lastMoveType = null;
-
-            if (data.LastMove != null)
+            CurrentPosition = new ChessPositionData
             {
-                lastMoveFrom = new BoardPosition(
-                    data.LastMove.FromRow,
-                    data.LastMove.FromColumn);
+                SideToMove = position.SideToMove.ToString(),
+                CastlingRights = position.CastlingRights.ToString(),
+                EnPassantTargetRow = position.EnPassantTarget?.Row,
+                EnPassantTargetColumn = position.EnPassantTarget?.Column,
+                HalfmoveClock = position.HalfmoveClock,
+                FullmoveNumber = position.FullmoveNumber
+            },
 
-                lastMoveTo = new BoardPosition(
-                    data.LastMove.ToRow,
-                    data.LastMove.ToColumn);
+            LastMoveSan = null,
 
-                lastMoveType = Enum.Parse<MoveType>(
-                    data.LastMove.Type,
-                    ignoreCase: true);
+            AttemptsCount = progress.AttemptsCount,
+            Status = progress.Status.ToString(),
+            StartedAt = progress.StartedAt,
+            CompletedAt = progress.CompletedAt
+        };
+    }
 
-                var pieceType = Enum.Parse<PieceType>(
-                    data.LastMove.PieceType,
-                    ignoreCase: true);
+    public static UserExerciseProgress ToDomain(
+        UserExerciseProgressData data,
+        Exercise exercise)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(exercise);
+        ArgumentNullException.ThrowIfNull(data.CurrentBoard);
+        ArgumentNullException.ThrowIfNull(data.CurrentPosition);
 
-                var pieceColor = Enum.Parse<Color>(
-                    data.LastMove.PieceColor,
-                    ignoreCase: true);
-
-                bool pieceExists = pieces.Any(piece =>
-                    piece.Position == lastMoveTo.Value &&
-                    piece.Type == pieceType &&
-                    piece.Color == pieceColor);
-
-                if (!pieceExists)
-                {
-                    throw new InvalidOperationException(
-                        "Last move piece does not match the current board.");
-                }
-            }
-
-            ChessBoard board = ChessBoard.Restore(
-                setup,
-                lastMoveFrom,
-                lastMoveTo,
-                lastMoveType);
-
-            ExerciseProgressStatus status =
-                Enum.Parse<ExerciseProgressStatus>(
-                    data.Status,
-                    ignoreCase: true);
-
-            return UserExerciseProgress.Restore(
-                data.UserId,
-                exercise,
-                board,
-                data.AttemptsCount,
-                status,
-                data.StartedAt,
-                data.CompletedAt);
+        if (data.ExerciseId != exercise.Id)
+        {
+            throw new ArgumentException(
+                "Exercise ID does not match progress data.",
+                nameof(exercise));
         }
+
+        List<PieceSetup> pieces = data.CurrentBoard
+            .Select(piece => new PieceSetup
+            {
+                Type = Enum.Parse<PieceType>(
+                    piece.Type,
+                    ignoreCase: true),
+
+                Color = Enum.Parse<Color>(
+                    piece.Color,
+                    ignoreCase: true),
+
+                Position = new BoardPosition(
+                    piece.Row,
+                    piece.Column),
+
+                HasMoved = piece.HasMoved
+            })
+            .ToList();
+
+        var setup = new ChessBoardSetup(pieces);
+
+        BoardPosition? enPassantTarget = null;
+
+        bool hasEnPassantRow =
+            data.CurrentPosition.EnPassantTargetRow.HasValue;
+
+        bool hasEnPassantColumn =
+            data.CurrentPosition.EnPassantTargetColumn.HasValue;
+
+        if (hasEnPassantRow != hasEnPassantColumn)
+        {
+            throw new InvalidOperationException(
+                "En passant target must contain both row and column.");
+        }
+
+        if (hasEnPassantRow)
+        {
+            enPassantTarget = new BoardPosition(
+                data.CurrentPosition.EnPassantTargetRow!.Value,
+                data.CurrentPosition.EnPassantTargetColumn!.Value);
+        }
+
+        var position = new ChessPosition(
+            Enum.Parse<Color>(
+                data.CurrentPosition.SideToMove,
+                ignoreCase: true),
+
+            Enum.Parse<CastlingRights>(
+                data.CurrentPosition.CastlingRights,
+                ignoreCase: true),
+
+            enPassantTarget,
+            data.CurrentPosition.HalfmoveClock,
+            data.CurrentPosition.FullmoveNumber);
+
+        var board = new ChessBoard(setup, position);
+
+        ExerciseProgressStatus status =
+            Enum.Parse<ExerciseProgressStatus>(
+                data.Status,
+                ignoreCase: true);
+
+        return UserExerciseProgress.Restore(
+            data.UserId,
+            exercise,
+            board,
+            data.AttemptsCount,
+            status,
+            data.StartedAt,
+            data.CompletedAt);
     }
 }

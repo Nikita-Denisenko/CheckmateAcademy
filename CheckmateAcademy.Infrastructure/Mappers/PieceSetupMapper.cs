@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
 
@@ -8,11 +9,14 @@ namespace CheckmateAcademy.Infrastructure.Mappers
     {
         public static PieceSetup ToDomain(PieceSetupData data)
         {
+            ArgumentNullException.ThrowIfNull(data);
+
             return new PieceSetup
             {
                 Type = Enum.Parse<PieceType>(data.Type, true),
                 Color = Enum.Parse<Color>(data.Color, true),
-                Position = new BoardPosition(data.Row, data.Column)
+                Position = new BoardPosition(data.Row, data.Column),
+                HasMoved = data.HasMoved
             };
         }
 
@@ -23,8 +27,10 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 Type = setup.Type.ToString(),
                 Color = setup.Color.ToString(),
                 Row = setup.Position.Row,
-                Column = setup.Position.Column
+                Column = setup.Position.Column,
+                HasMoved = setup.HasMoved
             };
         }
     }
 }
+

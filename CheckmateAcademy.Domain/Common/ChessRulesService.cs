@@ -1,416 +1,596 @@
-﻿using CheckmateAcademy.Domain.Entities.Chess;
+﻿
+using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.Exceptions;
 using CheckmateAcademy.Domain.ValueObjects.Game;
 
-namespace CheckmateAcademy.Domain.Common
+namespace CheckmateAcademy.Domain.Services;
+
+public static class ChessRulesService
 {
-    public static class ChessRulesService
+    public static IReadOnlyList<Move> GetLegalMoves(ChessBoard board)
     {
-        public static bool IsValidMove(ChessBoard board, Move move)
+        ArgumentNullException.ThrowIfNull(board);
+
+        return GetLegalMovesForCurrentSide(board);
+    }
+
+    public static IReadOnlyList<Move> GetLegalMoves(
+        ChessBoard board,
+        Color color)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ValidateColor(color);
+
+        if (color == board.Position.SideToMove)
+            return GetLegalMovesForCurrentSide(board);
+
+        var position = new ChessPosition(
+            color,
+            board.Position.CastlingRights,
+            null,
+            board.Position.HalfmoveClock,
+            board.Position.FullmoveNumber);
+
+        var simulationBoard = new ChessBoard(
+            board.CreateSetup(),
+            position);
+
+        return GetLegalMovesForCurrentSide(simulationBoard);
+    }
+
+    public static IReadOnlyList<Move> GetLegalMoves(
+        ChessBoard board,
+        BoardPosition position)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+
+        var piece = board.GetPieceAt(position);
+
+        if (piece is null || piece.Color != board.Position.SideToMove)
+            return [];
+
+        return GetLegalMovesForCurrentSide(board)
+            .Where(move => move.From == position)
+            .ToList();
+    }
+
+    public static bool IsValidMove(ChessBoard board, Move move)
+    {
+        return IsLegalMove(board, move);
+    }
+
+    public static bool IsLegalMove(ChessBoard board, Move move)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ArgumentNullException.ThrowIfNull(move);
+
+        var piece = board.GetPieceAt(move.From);
+
+        if (piece is null || piece.Color != board.Position.SideToMove)
+            return false;
+
+        var target = board.GetPieceAt(move.To);
+
+        if (target is not null &&
+            (target.Color == piece.Color || target is King))
         {
-            ArgumentNullException.ThrowIfNull(board);
-            ArgumentNullException.ThrowIfNull(move);
-
-            Piece piece = move.Piece;
-
-            if (!board.Pieces.Contains(piece))
-                return false;
-
-            if (piece.Position != move.From)
-                return false;
-
-            if (move.From == move.To)
-                return false;
-
-            Piece? targetPiece = FindPieceAt(board, move.To);
-
-            if (targetPiece != null &&
-                targetPiece.Color == piece.Color)
-            {
-                return false;
-            }
-
-            if (move.Type == MoveType.Castling)
-            {
-                return IsValidCastling(board, move);
-            }
-
-            if (move.Type != MoveType.Normal)
-                return false;
-
-            if (piece is King &&
-                Math.Abs(move.To.Column - move.From.Column) == 2)
-            {
-                return false;
-            }
-
-            if (!IsValidPieceMovement(board, piece, move.To, targetPiece))
-                return false;
-
-            return DoesNotExposeKing(board, piece, move.To, targetPiece);
+            return false;
         }
 
-        private static bool IsValidPieceMovement(
-            ChessBoard board,
-            Piece piece,
-            BoardPosition target,
-            Piece? targetPiece)
+        if (!GetPseudoLegalMoves(board, move.From).Contains(move))
+            return false;
+
+        var simulation = board.CreateSimulation();
+
+        simulation.ApplyMoveUnchecked(move);
+
+        return !IsKingInCheck(simulation, piece.Color);
+    }
+
+    public static bool IsSquareAttacked(
+        ChessBoard board,
+        BoardPosition position,
+        Color attackingColor)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ValidateColor(attackingColor);
+
+        foreach (var piece in board.Pieces)
         {
-            if (piece is Pawn pawn)
-                return IsValidPawnMove(board, pawn, target, targetPiece);
+            if (piece.Color != attackingColor)
+                continue;
 
-            if (!piece.IsValidMove(target))
-                return false;
+            if (piece is Pawn)
+            {
+                var direction = attackingColor == Color.White ? -1 : 1;
 
-            if (piece is Knight)
+                var rowDifference = position.Row - piece.Position.Row;
+                var columnDifference = Math.Abs(
+                    position.Column - piece.Position.Column);
+
+                if (rowDifference == direction && columnDifference == 1)
+                    return true;
+
+                continue;
+            }
+
+            if (!piece.IsValidMove(position))
+                continue;
+
+            if (piece is Knight || piece is King)
                 return true;
 
-            return !IsPathBlocked(board, piece.Position, target);
-        }
-
-        private static bool IsValidPawnMove(
-            ChessBoard board,
-            Pawn pawn,
-            BoardPosition target,
-            Piece? targetPiece)
-        {
-            int direction = pawn.Color == Color.White ? -1 : 1;
-
-            int rowDifference = target.Row - pawn.Position.Row;
-            int columnDifference = target.Column - pawn.Position.Column;
-
-            if (columnDifference == 0 &&
-                rowDifference == direction &&
-                targetPiece == null)
-            {
+            if (IsPathClear(board, piece.Position, position))
                 return true;
-            }
-
-            int startingRow = pawn.Color == Color.White ? 7 : 2;
-
-            if (columnDifference == 0 &&
-                pawn.Position.Row == startingRow &&
-                rowDifference == 2 * direction &&
-                targetPiece == null)
-            {
-                var intermediatePosition = new BoardPosition(
-                    pawn.Position.Row + direction,
-                    pawn.Position.Column);
-
-                return FindPieceAt(board, intermediatePosition) == null;
-            }
-
-            if (Math.Abs(columnDifference) == 1 &&
-                rowDifference == direction &&
-                targetPiece != null &&
-                targetPiece.Color != pawn.Color)
-            {
-                return true;
-            }
-
-            return IsValidEnPassant(board, pawn, target, targetPiece);
         }
 
-        private static bool IsValidCastling(ChessBoard board, Move move)
+        return false;
+    }
+
+    public static bool IsKingInCheck(
+        ChessBoard board,
+        Color color)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ValidateColor(color);
+
+        var kings = board.Pieces
+            .OfType<King>()
+            .Where(piece => piece.Color == color)
+            .ToList();
+
+        if (kings.Count != 1)
         {
-            if (move.Piece is not King king)
-                return false;
-
-            int row = king.Color == Color.White ? 8 : 1;
-
-            if (king.Position != new BoardPosition(row, 5))
-                return false;
-
-            if (move.From != king.Position || move.From.Row != row)
-                return false;
-
-            if (king.HasMoved)
-                return false;
-
-            int columnDifference = move.To.Column - move.From.Column;
-
-            if (Math.Abs(columnDifference) != 2 ||
-                move.To.Row != row)
-            {
-                return false;
-            }
-
-            bool isShortCastling = columnDifference > 0;
-
-            int rookColumn = isShortCastling ? 8 : 1;
-            int rookTargetColumn = isShortCastling ? 6 : 4;
-
-            var rookPosition = new BoardPosition(row, rookColumn);
-            var rookTargetPosition = new BoardPosition(row, rookTargetColumn);
-
-            if (FindPieceAt(board, rookPosition) is not Rook rook)
-                return false;
-
-            if (rook.Color != king.Color || rook.HasMoved)
-                return false;
-
-            int startColumn = isShortCastling ? 6 : 2;
-            int endColumn = isShortCastling ? 7 : 4;
-
-            for (int column = startColumn; column <= endColumn; column++)
-            {
-                if (FindPieceAt(board, new BoardPosition(row, column)) != null)
-                    return false;
-            }
-
-            if (IsSquareAttacked(board, king.Position, Opponent(king.Color)))
-                return false;
-
-            int transitColumn = isShortCastling ? 6 : 4;
-
-            var transitPosition = new BoardPosition(row, transitColumn);
-
-            if (IsSquareAttacked(board, transitPosition, Opponent(king.Color)))
-                return false;
-
-            if (IsSquareAttacked(board, move.To, Opponent(king.Color)))
-                return false;
-
-            king.SetPositionForSimulation(move.To);
-            rook.SetPositionForSimulation(rookTargetPosition);
-
-            bool kingIsSafe = !IsKingInCheck(board, king.Color);
-
-            king.SetPositionForSimulation(move.From);
-            rook.SetPositionForSimulation(rookPosition);
-
-            return kingIsSafe;
+            throw new DomainException(
+                $"На доске должен находиться ровно один король цвета {color}.");
         }
 
-        public static bool IsKingInCheck(ChessBoard board, Color color)
+        return IsSquareAttacked(
+            board,
+            kings[0].Position,
+            Opposite(color));
+    }
+
+    public static bool IsCheckmate(
+        ChessBoard board,
+        Color color)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ValidateColor(color);
+
+        return IsKingInCheck(board, color) &&
+               GetLegalMoves(board, color).Count == 0;
+    }
+
+    public static bool IsStalemate(
+        ChessBoard board,
+        Color color)
+    {
+        ArgumentNullException.ThrowIfNull(board);
+        ValidateColor(color);
+
+        return !IsKingInCheck(board, color) &&
+               GetLegalMoves(board, color).Count == 0;
+    }
+
+    private static IReadOnlyList<Move> GetLegalMovesForCurrentSide(
+        ChessBoard board)
+    {
+        var result = new List<Move>();
+
+        foreach (var piece in board.Pieces)
         {
-            ArgumentNullException.ThrowIfNull(board);
+            if (piece.Color != board.Position.SideToMove)
+                continue;
 
-            King? king = board.Pieces
-                .OfType<King>()
-                .FirstOrDefault(piece => piece.Color == color);
+            foreach (var move in GetPseudoLegalMoves(board, piece.Position))
+            {
+                var simulation = board.CreateSimulation();
 
-            if (king == null)
-                throw new DomainException(
-                    $"The {color} king was not found on the board.");
+                simulation.ApplyMoveUnchecked(move);
 
-            return IsSquareAttacked(board, king.Position, Opponent(color));
+                if (!IsKingInCheck(simulation, piece.Color))
+                    result.Add(move);
+            }
         }
 
-        private static bool IsSquareAttacked(
-            ChessBoard board,
-            BoardPosition target,
-            Color attackingColor)
-        {
-            foreach (Piece piece in board.Pieces)
-            {
-                if (piece.Color != attackingColor)
-                    continue;
+        return result;
+    }
 
-                if (piece is Pawn pawn)
+    private static IReadOnlyList<Move> GetPseudoLegalMoves(
+        ChessBoard board,
+        BoardPosition from)
+    {
+        var piece = board.GetPieceAt(from);
+
+        if (piece is null)
+            return [];
+
+        return piece switch
+        {
+            Pawn pawn => GetPawnMoves(board, pawn),
+            Knight knight => GetKnightMoves(board, knight),
+            Bishop bishop => GetSlidingMoves(board, bishop, true, false),
+            Rook rook => GetSlidingMoves(board, rook, false, true),
+            Queen queen => GetSlidingMoves(board, queen, true, true),
+            King king => GetKingMoves(board, king),
+            _ => []
+        };
+    }
+
+    private static IReadOnlyList<Move> GetPawnMoves(
+        ChessBoard board,
+        Pawn pawn)
+    {
+        var result = new List<Move>();
+
+        var direction = pawn.Color == Color.White ? -1 : 1;
+        var startRow = pawn.Color == Color.White ? 7 : 2;
+        var promotionRow = pawn.Color == Color.White ? 1 : 8;
+
+        var from = pawn.Position;
+        var nextRow = from.Row + direction;
+
+        if (nextRow is < 1 or > 8)
+            return result;
+
+        var forward = new BoardPosition(nextRow, from.Column);
+
+        if (board.GetPieceAt(forward) is null)
+        {
+            AddPawnMove(result, from, forward, promotionRow);
+
+            var doubleRow = from.Row + direction * 2;
+
+            if (from.Row == startRow)
+            {
+                var doubleForward = new BoardPosition(
+                    doubleRow,
+                    from.Column);
+
+                if (board.GetPieceAt(doubleForward) is null)
+                    result.Add(new Move(from, doubleForward));
+            }
+        }
+
+        foreach (var columnOffset in new[] { -1, 1 })
+        {
+            var targetColumn = from.Column + columnOffset;
+
+            if (targetColumn is < 1 or > 8)
+                continue;
+
+            var targetPosition = new BoardPosition(
+                nextRow,
+                targetColumn);
+
+            var targetPiece = board.GetPieceAt(targetPosition);
+
+            if (targetPiece is not null)
+            {
+                if (targetPiece.Color != pawn.Color &&
+                    targetPiece is not King)
                 {
-                    int direction = pawn.Color == Color.White ? -1 : 1;
+                    AddPawnMove(
+                        result,
+                        from,
+                        targetPosition,
+                        promotionRow);
+                }
 
-                    if (target.Row - pawn.Position.Row == direction &&
-                        Math.Abs(target.Column - pawn.Position.Column) == 1)
+                continue;
+            }
+
+            if (board.Position.EnPassantTarget != targetPosition)
+                continue;
+
+            var capturedPawnPosition = new BoardPosition(
+                from.Row,
+                targetColumn);
+
+            var capturedPawn = board.GetPieceAt(capturedPawnPosition);
+
+            var expectedCapturedPawnRow = pawn.Color == Color.White
+                ? 4
+                : 5;
+
+            if (capturedPawn is Pawn &&
+                capturedPawn.Color != pawn.Color &&
+                capturedPawn.Position.Row == expectedCapturedPawnRow)
+            {
+                result.Add(new Move(
+                    from,
+                    targetPosition,
+                    MoveType.EnPassant));
+            }
+        }
+
+        return result;
+    }
+
+    private static void AddPawnMove(
+        ICollection<Move> moves,
+        BoardPosition from,
+        BoardPosition to,
+        int promotionRow)
+    {
+        if (to.Row != promotionRow)
+        {
+            moves.Add(new Move(from, to));
+            return;
+        }
+
+        moves.Add(new Move(from, to, promotion: PieceType.Queen));
+        moves.Add(new Move(from, to, promotion: PieceType.Rook));
+        moves.Add(new Move(from, to, promotion: PieceType.Bishop));
+        moves.Add(new Move(from, to, promotion: PieceType.Knight));
+    }
+
+    private static IReadOnlyList<Move> GetKnightMoves(
+        ChessBoard board,
+        Knight knight)
+    {
+        var result = new List<Move>();
+
+        var offsets = new[]
+        {
+            (-2, -1), (-2, 1),
+            (-1, -2), (-1, 2),
+            (1, -2), (1, 2),
+            (2, -1), (2, 1)
+        };
+
+        foreach (var (rowOffset, columnOffset) in offsets)
+        {
+            var row = knight.Position.Row + rowOffset;
+            var column = knight.Position.Column + columnOffset;
+
+            if (row is < 1 or > 8 || column is < 1 or > 8)
+                continue;
+
+            var target = new BoardPosition(row, column);
+            var targetPiece = board.GetPieceAt(target);
+
+            if (targetPiece is null ||
+                (targetPiece.Color != knight.Color &&
+                 targetPiece is not King))
+            {
+                result.Add(new Move(knight.Position, target));
+            }
+        }
+
+        return result;
+    }
+
+    private static IReadOnlyList<Move> GetSlidingMoves(
+        ChessBoard board,
+        Piece piece,
+        bool diagonal,
+        bool straight)
+    {
+        var result = new List<Move>();
+
+        var directions = new List<(int Row, int Column)>();
+
+        if (diagonal)
+        {
+            directions.AddRange(
+            [
+                (-1, -1),
+                (-1, 1),
+                (1, -1),
+                (1, 1)
+            ]);
+        }
+
+        if (straight)
+        {
+            directions.AddRange(
+            [
+                (-1, 0),
+                (1, 0),
+                (0, -1),
+                (0, 1)
+            ]);
+        }
+
+        foreach (var (rowDirection, columnDirection) in directions)
+        {
+            var row = piece.Position.Row + rowDirection;
+            var column = piece.Position.Column + columnDirection;
+
+            while (row is >= 1 and <= 8 &&
+                   column is >= 1 and <= 8)
+            {
+                var target = new BoardPosition(row, column);
+                var targetPiece = board.GetPieceAt(target);
+
+                if (targetPiece is null)
+                {
+                    result.Add(new Move(piece.Position, target));
+                }
+                else
+                {
+                    if (targetPiece.Color != piece.Color &&
+                        targetPiece is not King)
                     {
-                        return true;
+                        result.Add(new Move(piece.Position, target));
                     }
 
-                    continue;
+                    break;
                 }
 
-                int rowDifference = target.Row - piece.Position.Row;
-                int columnDifference = target.Column - piece.Position.Column;
-
-                if (piece is King &&
-                    Math.Abs(rowDifference) <= 1 &&
-                    Math.Abs(columnDifference) <= 1 &&
-                    (rowDifference != 0 || columnDifference != 0))
-                {
-                    return true;
-                }
-
-                if (!piece.IsValidMove(target))
-                    continue;
-
-                if (piece is Knight ||
-                    !IsPathBlocked(board, piece.Position, target))
-                {
-                    return true;
-                }
+                row += rowDirection;
+                column += columnDirection;
             }
-
-            return false;
         }
 
-        private static bool DoesNotExposeKing(
-            ChessBoard board,
-            Piece piece,
-            BoardPosition target,
-            Piece? capturedPiece)
+        return result;
+    }
+
+    private static IReadOnlyList<Move> GetKingMoves(
+        ChessBoard board,
+        King king)
+    {
+        var result = new List<Move>();
+
+        for (var rowOffset = -1; rowOffset <= 1; rowOffset++)
         {
-            BoardPosition originalPosition = piece.Position;
-
-            piece.SetPositionForSimulation(target);
-
-            bool kingIsSafe;
-
-            try
+            for (var columnOffset = -1; columnOffset <= 1; columnOffset++)
             {
-                kingIsSafe = !IsKingInCheck(board, piece.Color, capturedPiece);
-            }
-            finally
-            {
-                piece.SetPositionForSimulation(originalPosition);
-            }
-
-            return kingIsSafe;
-        }
-
-        private static bool IsKingInCheck(
-            ChessBoard board,
-            Color color,
-            Piece? ignoredPiece)
-        {
-            King? king = board.Pieces
-                .OfType<King>()
-                .FirstOrDefault(piece => piece.Color == color);
-
-            if (king == null)
-                throw new DomainException(
-                    $"The {color} king was not found on the board.");
-
-            foreach (Piece attacker in board.Pieces)
-            {
-                if (attacker == ignoredPiece || attacker.Color == color)
+                if (rowOffset == 0 && columnOffset == 0)
                     continue;
 
-                if (attacker is Pawn pawn)
-                {
-                    int direction = pawn.Color == Color.White ? -1 : 1;
+                var row = king.Position.Row + rowOffset;
+                var column = king.Position.Column + columnOffset;
 
-                    if (king.Position.Row - pawn.Position.Row == direction &&
-                        Math.Abs(king.Position.Column - pawn.Position.Column) == 1)
-                    {
-                        return true;
-                    }
-
-                    continue;
-                }
-
-                int rowDifference = king.Position.Row - attacker.Position.Row;
-                int columnDifference = king.Position.Column - attacker.Position.Column;
-
-                if (attacker is King &&
-                    Math.Abs(rowDifference) <= 1 &&
-                    Math.Abs(columnDifference) <= 1 &&
-                    (rowDifference != 0 || columnDifference != 0))
-                {
-                    return true;
-                }
-
-                if (!attacker.IsValidMove(king.Position))
+                if (row is < 1 or > 8 || column is < 1 or > 8)
                     continue;
 
-                if (attacker is Knight ||
-                    !IsPathBlocked(board, attacker.Position, king.Position))
+                var target = new BoardPosition(row, column);
+                var targetPiece = board.GetPieceAt(target);
+
+                if (targetPiece is null ||
+                    (targetPiece.Color != king.Color &&
+                     targetPiece is not King))
                 {
-                    return true;
+                    result.Add(new Move(king.Position, target));
                 }
             }
-
-            return false;
         }
 
-        private static bool IsPathBlocked(
-            ChessBoard board,
-            BoardPosition from,
-            BoardPosition to)
+        AddCastlingMoves(board, king, result);
+
+        return result;
+    }
+
+    private static void AddCastlingMoves(
+        ChessBoard board,
+        King king,
+        ICollection<Move> moves)
+    {
+        var color = king.Color;
+        var row = color == Color.White ? 8 : 1;
+
+        if (king.Position != new BoardPosition(row, 5))
+            return;
+
+        if (IsKingInCheck(board, color))
+            return;
+
+        var rights = board.Position.CastlingRights;
+
+        var kingSideRight = color == Color.White
+            ? CastlingRights.WhiteKingSide
+            : CastlingRights.BlackKingSide;
+
+        var queenSideRight = color == Color.White
+            ? CastlingRights.WhiteQueenSide
+            : CastlingRights.BlackQueenSide;
+
+        var kingSideRook = board.GetPieceAt(
+            new BoardPosition(row, 8));
+
+        if (rights.HasFlag(kingSideRight) &&
+            kingSideRook is Rook &&
+            kingSideRook.Color == color &&
+            board.GetPieceAt(new BoardPosition(row, 6)) is null &&
+            board.GetPieceAt(new BoardPosition(row, 7)) is null &&
+            !IsSquareAttackedAfterKingMove(
+                board,
+                king,
+                new BoardPosition(row, 6),
+                Opposite(color)) &&
+            !IsSquareAttackedAfterKingMove(
+                board,
+                king,
+                new BoardPosition(row, 7),
+                Opposite(color)))
         {
-            int rowDifference = to.Row - from.Row;
-            int columnDifference = to.Column - from.Column;
-
-            int rowStep = Math.Sign(rowDifference);
-            int columnStep = Math.Sign(columnDifference);
-
-            int row = from.Row + rowStep;
-            int column = from.Column + columnStep;
-
-            while (row != to.Row || column != to.Column)
-            {
-                if (FindPieceAt(board, new BoardPosition(row, column)) != null)
-                    return true;
-
-                row += rowStep;
-                column += columnStep;
-            }
-
-            return false;
+            moves.Add(new Move(
+                king.Position,
+                new BoardPosition(row, 7),
+                MoveType.Castling));
         }
 
-        private static Piece? FindPieceAt(
-            ChessBoard board,
-            BoardPosition position)
+        var queenSideRook = board.GetPieceAt(
+            new BoardPosition(row, 1));
+
+        if (rights.HasFlag(queenSideRight) &&
+            queenSideRook is Rook &&
+            queenSideRook.Color == color &&
+            board.GetPieceAt(new BoardPosition(row, 2)) is null &&
+            board.GetPieceAt(new BoardPosition(row, 3)) is null &&
+            board.GetPieceAt(new BoardPosition(row, 4)) is null &&
+            !IsSquareAttackedAfterKingMove(
+                board,
+                king,
+                new BoardPosition(row, 4),
+                Opposite(color)) &&
+            !IsSquareAttackedAfterKingMove(
+                board,
+                king,
+                new BoardPosition(row, 3),
+                Opposite(color)))
         {
-            return board.Pieces.FirstOrDefault(
-                piece => piece.Position == position);
+            moves.Add(new Move(
+                king.Position,
+                new BoardPosition(row, 3),
+                MoveType.Castling));
         }
+    }
 
-        private static Color Opponent(Color color)
+    private static bool IsSquareAttackedAfterKingMove(
+        ChessBoard board,
+        King king,
+        BoardPosition target,
+        Color attackingColor)
+    {
+        var simulation = board.CreateSimulation();
+
+        simulation.ApplyMoveUnchecked(
+            new Move(king.Position, target));
+
+        return IsSquareAttacked(
+            simulation,
+            target,
+            attackingColor);
+    }
+
+    private static bool IsPathClear(
+        ChessBoard board,
+        BoardPosition from,
+        BoardPosition to)
+    {
+        var rowDirection = Math.Sign(to.Row - from.Row);
+        var columnDirection = Math.Sign(to.Column - from.Column);
+
+        var row = from.Row + rowDirection;
+        var column = from.Column + columnDirection;
+
+        while (row != to.Row || column != to.Column)
         {
-            return color == Color.White ? Color.Black : Color.White;
+            if (board.GetPieceAt(new BoardPosition(row, column)) is not null)
+                return false;
+
+            row += rowDirection;
+            column += columnDirection;
         }
 
-        private static bool IsValidEnPassant(
-            ChessBoard board,
-            Pawn pawn,
-            BoardPosition target,
-            Piece? targetPiece)
-        {
-            if (targetPiece != null)
-                return false;
+        return true;
+    }
 
-            int direction = pawn.Color == Color.White ? -1 : 1;
+    private static void ValidateColor(Color color)
+    {
+        if (!Enum.IsDefined(color))
+            throw new DomainException("Некорректный цвет фигуры.");
+    }
 
-            int rowDifference = target.Row - pawn.Position.Row;
-            int columnDifference = target.Column - pawn.Position.Column;
-
-            if (rowDifference != direction ||
-                Math.Abs(columnDifference) != 1)
-            {
-                return false;
-            }
-
-            Move? lastMove = board.LastMove;
-
-            if (lastMove == null ||
-                lastMove.Type != MoveType.Normal ||
-                lastMove.Piece is not Pawn opponentPawn)
-            {
-                return false;
-            }
-
-            if (opponentPawn.Color == pawn.Color)
-                return false;
-
-            if (lastMove.From.Column != lastMove.To.Column)
-                return false;
-
-            if (Math.Abs(lastMove.To.Row - lastMove.From.Row) != 2)
-                return false;
-
-            if (lastMove.To != opponentPawn.Position)
-                return false;
-
-            if (opponentPawn.Position.Row != pawn.Position.Row)
-                return false;
-
-            if (opponentPawn.Position.Column != target.Column)
-                return false;
-
-            return board.Pieces.Contains(opponentPawn);
-        }
+    private static Color Opposite(Color color)
+    {
+        return color == Color.White
+            ? Color.Black
+            : Color.White;
     }
 }

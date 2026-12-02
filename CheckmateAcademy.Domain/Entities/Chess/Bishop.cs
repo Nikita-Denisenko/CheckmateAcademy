@@ -5,7 +5,8 @@ namespace CheckmateAcademy.Domain.Entities.Chess
 {
     public class Bishop : Piece
     {
-        public Bishop(Color color, BoardPosition position) : base(color, position)
+        public Bishop(Color color, BoardPosition position)
+            : base(color, position)
         {
         }
 
@@ -13,11 +14,10 @@ namespace CheckmateAcademy.Domain.Entities.Chess
 
         public override bool IsValidMove(BoardPosition newPosition)
         {
-            if (newPosition == Position)
-                return false;
+            int row = Math.Abs(newPosition.Row - Position.Row);
+            int column = Math.Abs(newPosition.Column - Position.Column);
 
-            return Math.Abs(newPosition.Row - Position.Row) 
-                == Math.Abs(newPosition.Column - Position.Column);      
+            return row != 0 && row == column;
         }
     }
 }

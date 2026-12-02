@@ -5,7 +5,8 @@ namespace CheckmateAcademy.Domain.Entities.Chess
 {
     public class King : Piece
     {
-        public King(Color color, BoardPosition position) : base(color, position)
+        public King(Color color, BoardPosition position)
+            : base(color, position)
         {
         }
 
@@ -13,11 +14,12 @@ namespace CheckmateAcademy.Domain.Entities.Chess
 
         public override bool IsValidMove(BoardPosition newPosition)
         {
-            if (newPosition == Position)
-                return false;
+            int row = Math.Abs(newPosition.Row - Position.Row);
+            int column = Math.Abs(newPosition.Column - Position.Column);
 
-            return Math.Abs(newPosition.Row - Position.Row) <= 1 
-                && Math.Abs(newPosition.Column - Position.Column) <= 1;
+            return newPosition != Position &&
+                   row <= 1 &&
+                   column <= 1;
         }
     }
 }

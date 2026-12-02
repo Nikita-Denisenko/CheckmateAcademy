@@ -3,6 +3,7 @@
     public enum MoveType
     {
         Normal,
-        Castling
+        Castling,
+        EnPassant
     }
 }

@@ -2,7 +2,18 @@
 {
     public class StorageOptions
     {
-        public string DataDirectory { get; set; } = ResolveDataDirectory();
+        public string DataDirectory { get; set; }
+
+        public StorageOptions()
+        {
+            DataDirectory = ResolveDataDirectory();
+        }
+
+        public StorageOptions(string dataDirectory)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
+            DataDirectory = dataDirectory;
+        }
 
         public string BotsFilePath => Path.Combine(DataDirectory, "bots.json");
         public string CoursesFilePath => Path.Combine(DataDirectory, "courses.json");
