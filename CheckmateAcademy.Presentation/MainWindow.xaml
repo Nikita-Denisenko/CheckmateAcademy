@@ -291,7 +291,7 @@
 
                     <Button Style="{StaticResource NavigationButton}"
                             Command="{Binding NavigateCommand}"
-                            CommandParameter="Study">
+                            CommandParameter="Analysis">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🔍" FontSize="20" Width="34"
                                        FontFamily="Segoe UI Emoji"/>
@@ -301,7 +301,7 @@
 
                     <Button Style="{StaticResource NavigationButton}"
                             Command="{Binding NavigateCommand}"
-                            CommandParameter="Studios">
+                            CommandParameter="Study">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="♟" FontSize="22" Width="34"
                                        Foreground="#80B9F5"

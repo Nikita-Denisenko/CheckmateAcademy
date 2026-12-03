@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using CheckmateAcademy.Application.Interfaces.ChessEngine;
 using CheckmateAcademy.Application.Interfaces.Services;
 using CheckmateAcademy.Presentation.Views;
 using CheckmateAcademy.Presentation.Views.Auth;
@@ -13,6 +14,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly IDashboardService _dashboardService;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUserService _userService;
+    private readonly IChessAnalysisService _chessAnalysisService;
+    private readonly IFenConverter _fenConverter;
 
     private object? _currentView;
     private string _pageTitle = "Главная";
@@ -55,11 +58,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MainViewModel(
         IDashboardService dashboardService,
         ICurrentUserService currentUserService,
-        IUserService userService)
+        IUserService userService,
+        IChessAnalysisService chessAnalysisService,
+        IFenConverter fenConverter)
     {
         _dashboardService = dashboardService;
         _currentUserService = currentUserService;
         _userService = userService;
+        _chessAnalysisService = chessAnalysisService;
+        _fenConverter = fenConverter;
 
         NavigateCommand = new RelayCommand(Navigate);
 
@@ -82,6 +89,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "Bot" => new BotView(),
             "Study" => new StudyView(),
 
+            "Analysis" => new AnalysisView(
+                _chessAnalysisService,
+                _fenConverter),
+
             "Profile" => new ProfileView(
                 _userService,
                 _currentUserService),
@@ -98,7 +109,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             "Courses" => ("Курсы", "Изучай теорию и закрепляй знания на практике"),
             "Tasks" => ("Задачи", "Развивай тактическое мышление"),
             "Bot" => ("Игра с ботом", "Тренируйся против компьютерных соперников"),
-            "Study" => ("Анализ партий", "Исследуй позиции и разбирай варианты ходов"),
+            "Study" => ("Студии", "Работай с шахматными студиями"),
+            "Analysis" => ("Анализ", "Исследуй позиции и разбирай варианты ходов"),
             "Profile" => ("Мой профиль", "Твоя шахматная история и достижения"),
             _ => (PageTitle, PageSubtitle)
         };

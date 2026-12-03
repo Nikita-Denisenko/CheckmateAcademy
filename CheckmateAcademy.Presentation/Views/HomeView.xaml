@@ -545,7 +545,7 @@
 
                     <Button Style="{StaticResource QuickAction}"
                             Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="Study">
+                            CommandParameter="Analysis">
                         <StackPanel HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                             <TextBlock Text="🔍"
@@ -568,7 +568,7 @@
 
                     <Button Style="{StaticResource QuickAction}"
                             Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="Studios">
+                            CommandParameter="Study">
                         <StackPanel HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                             <TextBlock Text="♟"

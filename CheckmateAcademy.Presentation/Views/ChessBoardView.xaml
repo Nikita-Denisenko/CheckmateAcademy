@@ -1,0 +1,196 @@
+﻿<UserControl x:Class="CheckmateAcademy.Presentation.ChessBoardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="320"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <Style x:Key="BoardActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#DCEBFF"/>
+            <Setter Property="Background" Value="#172944"/>
+            <Setter Property="BorderBrush" Value="#29476B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#203C60"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderBrush"
+                                        Value="#559DEB"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#10233D"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="#101D30"
+                BorderBrush="#243B5A"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="12"
+                Margin="0,0,0,12">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="StatusText"
+                           Grid.Column="0"
+                           VerticalAlignment="Center"
+                           Foreground="#C5D8F1"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Text="Белые начинают"/>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal">
+
+                    <Button x:Name="UndoButton"
+                            Content="↶"
+                            ToolTip="Отменить ход"
+                            Style="{StaticResource BoardActionButton}"
+                            Padding="13,6"
+                            Margin="0,0,6,0"
+                            Click="UndoButton_Click"/>
+
+                    <Button x:Name="RedoButton"
+                            Content="↷"
+                            ToolTip="Повторить ход"
+                            Style="{StaticResource BoardActionButton}"
+                            Padding="13,6"
+                            Margin="0,0,6,0"
+                            Click="RedoButton_Click"/>
+
+                    <Button Content="Сбросить"
+                            Style="{StaticResource BoardActionButton}"
+                            Padding="12,6"
+                            Click="RestartButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Viewbox Stretch="Uniform"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+
+                <Grid x:Name="BoardGrid"
+                      Width="640"
+                      Height="640"
+                      ClipToBounds="True"/>
+            </Viewbox>
+
+            <Border x:Name="PromotionPanel"
+                    Visibility="Collapsed"
+                    Background="#F20B1424"
+                    BorderBrush="#579BE8"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="22"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+                <StackPanel>
+                    <TextBlock Text="ПРЕВРАЩЕНИЕ ПЕШКИ"
+                               Foreground="#EAF3FF"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,16"/>
+
+                    <UniformGrid Columns="4">
+                        <Button Content="♕"
+                                Tag="Queen"
+                                FontFamily="Segoe UI Symbol"
+                                FontSize="36"
+                                Foreground="#FFFFFF"
+                                Background="#203A5C"
+                                BorderBrush="#456B98"
+                                Margin="3"
+                                Padding="10"
+                                Click="PromotionButton_Click"/>
+
+                        <Button Content="♖"
+                                Tag="Rook"
+                                FontFamily="Segoe UI Symbol"
+                                FontSize="36"
+                                Foreground="#FFFFFF"
+                                Background="#203A5C"
+                                BorderBrush="#456B98"
+                                Margin="3"
+                                Padding="10"
+                                Click="PromotionButton_Click"/>
+
+                        <Button Content="♗"
+                                Tag="Bishop"
+                                FontFamily="Segoe UI Symbol"
+                                FontSize="36"
+                                Foreground="#FFFFFF"
+                                Background="#203A5C"
+                                BorderBrush="#456B98"
+                                Margin="3"
+                                Padding="10"
+                                Click="PromotionButton_Click"/>
+
+                        <Button Content="♘"
+                                Tag="Knight"
+                                FontFamily="Segoe UI Symbol"
+                                FontSize="36"
+                                Foreground="#FFFFFF"
+                                Background="#203A5C"
+                                BorderBrush="#456B98"
+                                Margin="3"
+                                Padding="10"
+                                Click="PromotionButton_Click"/>
+                    </UniformGrid>
+
+                    <Button Content="Отмена"
+                            Style="{StaticResource BoardActionButton}"
+                            HorizontalAlignment="Center"
+                            Margin="0,14,0,0"
+                            Click="CancelPromotionButton_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
