@@ -9,30 +9,13 @@
     <UserControl.Resources>
         <SolidColorBrush x:Key="TextBrush" Color="#F1F6FF"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#B4C7E0"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#8CC4FF"/>
 
         <Style x:Key="PanelStyle" TargetType="Border">
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#1C3B65" Offset="0"/>
-                        <GradientStop Color="#172D4B" Offset="0.55"/>
-                        <GradientStop Color="#14243C" Offset="1"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Background" Value="#172D4B"/>
             <Setter Property="BorderBrush" Value="#365982"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="17"/>
             <Setter Property="Padding" Value="14"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="17"
-                                      ShadowDepth="0"
-                                      Color="#2563EB"
-                                      Opacity="0.10"/>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
@@ -64,14 +47,6 @@
                                 <Setter TargetName="ButtonBorder"
                                         Property="BorderBrush"
                                         Value="#8CC4FF"/>
-                                <Setter TargetName="ButtonBorder" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="18"
-                                                          ShadowDepth="0"
-                                                          Color="#3B82F6"
-                                                          Opacity="0.24"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonBorder"
@@ -94,45 +69,11 @@
             <Setter Property="Foreground" Value="#BFD3ED"/>
             <Setter Property="BorderBrush" Value="#365982"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Height" Value="43"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="MinWidth" Value="55"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="SegmentBorder"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="9">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="SegmentBorder"
-                                        Property="BorderBrush"
-                                        Value="#8CC4FF"/>
-                                <Setter TargetName="SegmentBorder"
-                                        Property="Background"
-                                        Value="#254B75"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="SegmentBorder"
-                                        Property="Background"
-                                        Value="#2C5D91"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="SegmentBorder"
-                                        Property="Opacity"
-                                        Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <Style x:Key="VariationCardButtonStyle" TargetType="Button">
@@ -163,14 +104,6 @@
                                 <Setter TargetName="VariationBorder"
                                         Property="BorderBrush"
                                         Value="#80BFFF"/>
-                                <Setter TargetName="VariationBorder" Property="Effect">
-                                    <Setter.Value>
-                                        <DropShadowEffect BlurRadius="17"
-                                                          ShadowDepth="0"
-                                                          Color="#3B82F6"
-                                                          Opacity="0.22"/>
-                                    </Setter.Value>
-                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="VariationBorder"
@@ -190,7 +123,7 @@
 
         <Style x:Key="VariationMoveStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#F1F6FF"/>
-            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
@@ -204,55 +137,6 @@
 
         <Style x:Key="AnalysisSliderStyle" TargetType="Slider">
             <Setter Property="Height" Value="24"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Slider">
-                        <Grid VerticalAlignment="Center">
-                            <Track x:Name="PART_Track">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton IsTabStop="False"
-                                                  Focusable="False"
-                                                  Command="Slider.DecreaseLarge">
-                                        <RepeatButton.Template>
-                                            <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="5"
-                                                        CornerRadius="3"
-                                                        Background="#65AEFF"
-                                                        VerticalAlignment="Center"/>
-                                            </ControlTemplate>
-                                        </RepeatButton.Template>
-                                    </RepeatButton>
-                                </Track.DecreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb Width="17" Height="17">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Fill="#65AEFF"
-                                                         Stroke="#DCEEFF"
-                                                         StrokeThickness="2"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton IsTabStop="False"
-                                                  Focusable="False"
-                                                  Command="Slider.IncreaseLarge">
-                                        <RepeatButton.Template>
-                                            <ControlTemplate TargetType="RepeatButton">
-                                                <Border Height="5"
-                                                        CornerRadius="3"
-                                                        Background="#304968"
-                                                        VerticalAlignment="Center"/>
-                                            </ControlTemplate>
-                                        </RepeatButton.Template>
-                                    </RepeatButton>
-                                </Track.IncreaseRepeatButton>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
     </UserControl.Resources>
 
@@ -283,18 +167,6 @@
                              Opacity="0.10">
                         <Ellipse.Effect>
                             <BlurEffect Radius="85"/>
-                        </Ellipse.Effect>
-                    </Ellipse>
-
-                    <Ellipse Width="260"
-                             Height="260"
-                             HorizontalAlignment="Right"
-                             VerticalAlignment="Top"
-                             Margin="0,15,15,0"
-                             Fill="#60A5FA"
-                             Opacity="0.08">
-                        <Ellipse.Effect>
-                            <BlurEffect Radius="70"/>
                         </Ellipse.Effect>
                     </Ellipse>
 
@@ -354,19 +226,32 @@
                                 BorderBrush="#315987"
                                 BorderThickness="1"
                                 CornerRadius="11"
-                                Padding="12,10"
+                                Padding="9"
                                 Margin="0,10,0,0">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                          HorizontalScrollBarVisibility="Disabled"
-                                          MaxHeight="90">
-                                <TextBlock x:Name="MoveHistory"
-                                           Text="Пока нет ходов"
-                                           Foreground="#EAF3FF"
-                                           FontSize="13"
-                                           FontWeight="Medium"
-                                           TextWrapping="Wrap"
-                                           LineHeight="21"/>
-                            </ScrollViewer>
+                            <Grid>
+                                <ScrollViewer x:Name="MoveTilesScrollViewer"
+                                              Visibility="Collapsed"
+                                              VerticalScrollBarVisibility="Hidden"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              MaxHeight="118">
+                                    <WrapPanel x:Name="MoveTilesPanel"
+                                               Orientation="Horizontal"
+                                               VerticalAlignment="Top"/>
+                                </ScrollViewer>
+
+                                <ScrollViewer x:Name="MoveHistoryScrollViewer"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              MaxHeight="55">
+                                    <TextBlock x:Name="MoveHistory"
+                                               Text="Пока нет ходов"
+                                               Foreground="#EAF3FF"
+                                               FontSize="11"
+                                               FontWeight="Medium"
+                                               TextWrapping="Wrap"
+                                               LineHeight="18"/>
+                                </ScrollViewer>
+                            </Grid>
                         </Border>
                     </Grid>
                 </Border>
@@ -409,7 +294,7 @@
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center">
                                 <TextBlock x:Name="EngineStatusText"
-                                           Text="ОЖИДАНИЕ"
+                                           Text="АНАЛИЗ"
                                            Foreground="#C5E0FF"
                                            FontSize="9"
                                            FontWeight="Bold"/>
@@ -563,7 +448,7 @@
                                        FontWeight="Bold"
                                        Margin="0,1,0,0"/>
                             <TextBlock x:Name="EvaluationDescription"
-                                       Text="Ожидание анализа"
+                                       Text="Stockfish анализирует позицию"
                                        Foreground="#B4C7E0"
                                        FontSize="11"
                                        TextWrapping="Wrap"

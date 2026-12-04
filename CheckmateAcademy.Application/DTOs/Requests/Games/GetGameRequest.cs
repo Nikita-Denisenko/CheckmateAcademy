@@ -1,6 +1,6 @@
 ﻿namespace CheckmateAcademy.Application.DTOs.Requests.Games
 {
-    public record GetGameRequest
+    public sealed class GetGameRequest
     {
         public int GameId { get; init; }
     }

@@ -1,119 +1,144 @@
-﻿namespace CheckmateAcademy.Infrastructure.ChessEngine;
-
-public sealed class StockfishClient : IAsyncDisposable
+﻿namespace CheckmateAcademy.Infrastructure.ChessEngine
 {
-    private readonly StockfishProcess _process;
-    private readonly UciProtocol _protocol;
-    private readonly SemaphoreSlim _startSemaphore = new(1, 1);
-
-    private bool _started;
-    private bool _disposed;
-
-    public bool IsRunning => _process.IsRunning;
-
-    public StockfishClient(string executablePath)
+    public sealed class StockfishClient : IAsyncDisposable
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
+        private readonly StockfishProcess _process;
+        private readonly UciProtocol _protocol;
+        private readonly SemaphoreSlim _startSemaphore = new(1, 1);
 
-        _process = new StockfishProcess(executablePath);
-        _protocol = new UciProtocol(_process);
-    }
+        private bool _started;
+        private bool _disposed;
 
-    public async Task StartAsync(
-        CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        public bool IsRunning => _process.IsRunning;
 
-        await _startSemaphore.WaitAsync(cancellationToken);
-
-        try
+        public StockfishClient(string executablePath)
         {
-            if (_started && IsRunning)
-                return;
+            ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
 
-            await _process.StartAsync(cancellationToken);
+            _process = new StockfishProcess(executablePath);
+            _protocol = new UciProtocol(_process);
+        }
+
+        public async Task StartAsync(
+            CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            await _startSemaphore.WaitAsync(cancellationToken);
 
             try
             {
-                await _protocol.InitializeAsync(cancellationToken);
-                _started = true;
+                if (_started && IsRunning)
+                    return;
+
+                await _process.StartAsync(cancellationToken);
+
+                try
+                {
+                    await _protocol.InitializeAsync(cancellationToken);
+                    _started = true;
+                }
+                catch
+                {
+                    await _protocol.StopAsync();
+                    _started = false;
+                    throw;
+                }
             }
-            catch
+            finally
             {
-                _process.Stop();
-                throw;
+                _startSemaphore.Release();
             }
         }
-        finally
-        {
-            _startSemaphore.Release();
-        }
-    }
 
-    public async Task<UciAnalysisResult> AnalyzeAsync(
-        string fen,
-        int depth = 15,
-        CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-
-        if (!_started || !IsRunning)
+        public async Task<UciAnalysisResult> AnalyzeAsync(
+            string fen,
+            int depth = 15,
+            CancellationToken cancellationToken = default)
         {
-            throw new InvalidOperationException(
-                "Stockfish has not been started.");
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            EnsureRunning();
+
+            return await _protocol.AnalyzeAsync(
+                fen,
+                depth,
+                cancellationToken);
         }
 
-        return await _protocol.AnalyzeAsync(
-            fen,
-            depth,
-            cancellationToken);
-    }
-
-    public IAsyncEnumerable<UciAnalysisUpdate> AnalyzeContinuouslyAsync(
-        string fen,
-        int multiPv = 3,
-        CancellationToken cancellationToken = default)
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-
-        if (!_started || !IsRunning)
+        public async Task<string> GetBestMoveForSkillAsync(
+            string fen,
+            int skillLevel,
+            int thinkTimeMilliseconds,
+            CancellationToken cancellationToken = default)
         {
-            throw new InvalidOperationException(
-                "Stockfish has not been started.");
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            EnsureRunning();
+
+            return await _protocol.GetBestMoveForSkillAsync(
+                fen,
+                skillLevel,
+                thinkTimeMilliseconds,
+                cancellationToken);
         }
 
-        return _protocol.AnalyzeContinuouslyAsync(
-            fen,
-            multiPv,
-            cancellationToken);
-    }
+        public async IAsyncEnumerable<UciAnalysisUpdate> AnalyzeContinuouslyAsync(
+            string fen,
+            int multiPv = 3,
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            EnsureRunning();
 
-    public async Task<string> GetBestMoveAsync(
-        string fen,
-        int depth = 15,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await AnalyzeAsync(fen, depth, cancellationToken);
-        return result.BestMove;
-    }
+            await foreach (var update in _protocol.AnalyzeContinuouslyAsync(
+                               fen,
+                               multiPv,
+                               cancellationToken))
+            {
+                yield return update;
+            }
+        }
 
-    public async Task StopAsync()
-    {
-        if (!_started && !IsRunning)
-            return;
+        public async Task<string> GetBestMoveAsync(
+            string fen,
+            int depth = 15,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await AnalyzeAsync(
+                fen,
+                depth,
+                cancellationToken);
 
-        await Task.Run(_process.Stop);
-        _started = false;
-    }
+            return result.BestMove;
+        }
 
-    public async ValueTask DisposeAsync()
-    {
-        if (_disposed)
-            return;
+        public async Task StopAsync()
+        {
+            if (_disposed)
+                return;
 
-        await StopAsync();
+            await _protocol.StopAsync();
+            _started = false;
+        }
 
-        _disposed = true;
-        _startSemaphore.Dispose();
+        public async ValueTask DisposeAsync()
+        {
+            if (_disposed)
+                return;
+
+            await StopAsync();
+
+            _disposed = true;
+            _startSemaphore.Dispose();
+        }
+
+        private void EnsureRunning()
+        {
+            if (!_started || !IsRunning)
+            {
+                throw new InvalidOperationException(
+                    "Stockfish has not been started.");
+            }
+        }
     }
 }

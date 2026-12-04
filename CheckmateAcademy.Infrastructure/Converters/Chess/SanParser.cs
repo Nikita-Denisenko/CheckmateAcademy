@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Domain.Entities.Chess;
+﻿
+using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
 
@@ -53,20 +54,20 @@ public static class SanParser
             return san == castling;
         }
 
-        string destination = FenConverter.ToSquare(move.To);
-
-        if (!san.EndsWith(destination, StringComparison.Ordinal))
-            return false;
-
-        string prefix = san[..^destination.Length];
-
         string promotion = string.Empty;
 
-        if (prefix.Contains('='))
+        int promotionIndex = san.LastIndexOf('=');
+
+        if (promotionIndex >= 0)
         {
-            int promotionIndex = prefix.IndexOf('=');
-            promotion = prefix[(promotionIndex + 1)..];
-            prefix = prefix[..promotionIndex];
+            promotion = san[(promotionIndex + 1)..];
+            san = san[..promotionIndex];
+
+            if (promotion.Length != 1 ||
+                promotion[0] is not ('Q' or 'R' or 'B' or 'N'))
+            {
+                return false;
+            }
         }
 
         if (move.Promotion.HasValue)
@@ -78,6 +79,13 @@ public static class SanParser
         {
             return false;
         }
+
+        string destination = FenConverter.ToSquare(move.To);
+
+        if (!san.EndsWith(destination, StringComparison.Ordinal))
+            return false;
+
+        string prefix = san[..^destination.Length];
 
         bool isCapture = board.GetPieceAt(move.To) is not null ||
                          move.Type == MoveType.EnPassant;
@@ -130,13 +138,16 @@ public static class SanParser
 
     private static string Normalize(string san)
     {
-        san = san.Trim()
+        san = new string(
+            san.Where(character => !char.IsWhiteSpace(character))
+                .ToArray())
             .Replace('0', 'O');
 
-        while (san.EndsWith('+') ||
-               san.EndsWith('#') ||
-               san.EndsWith('!') ||
-               san.EndsWith('?'))
+        while (san.Length > 0 &&
+               (san.EndsWith('+') ||
+                san.EndsWith('#') ||
+                san.EndsWith('!') ||
+                san.EndsWith('?')))
         {
             san = san[..^1];
         }

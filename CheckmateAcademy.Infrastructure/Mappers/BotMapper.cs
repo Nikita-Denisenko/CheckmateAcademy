@@ -7,20 +7,40 @@ namespace CheckmateAcademy.Infrastructure.Mappers
     {
         public static BotData ToData(Bot bot)
         {
+            ArgumentNullException.ThrowIfNull(bot);
+
             return new BotData
             {
                 Id = bot.Id,
                 Name = bot.Name,
-                Rating = bot.Rating
+                Title = bot.Title,
+                Quote = bot.Quote,
+                Description = bot.Description,
+                AvatarPath = bot.AvatarPath,
+                Rating = bot.Rating,
+                Level = bot.Level,
+                EngineSkillLevel = bot.EngineSkillLevel,
+                SearchDepth = bot.SearchDepth,
+                ThinkTimeMilliseconds = bot.ThinkTimeMilliseconds
             };
         }
 
         public static Bot ToDomain(BotData botData)
         {
+            ArgumentNullException.ThrowIfNull(botData);
+
             return new Bot(
                 botData.Id,
                 botData.Name,
-                botData.Rating);
+                botData.Title,
+                botData.Quote,
+                botData.Description,
+                botData.AvatarPath,
+                botData.Rating,
+                botData.Level,
+                botData.EngineSkillLevel,
+                botData.SearchDepth,
+                botData.ThinkTimeMilliseconds);
         }
     }
 }

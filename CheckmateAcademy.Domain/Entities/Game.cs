@@ -1,5 +1,4 @@
-﻿
-using CheckmateAcademy.Domain.Common;
+﻿using CheckmateAcademy.Domain.Common;
 using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.Exceptions;
@@ -10,27 +9,17 @@ namespace CheckmateAcademy.Domain.Entities
     public class Game
     {
         public int Id { get; private set; }
-
         public int UserId { get; private set; }
-
         public int BotId { get; private set; }
-
+        public Color PlayerColor { get; private set; }
         public FenPosition InitialPosition { get; private set; }
-
         public ChessBoard ChessBoard { get; private set; }
-
         public GameStatus Status { get; private set; }
-
         public Color? Winner { get; private set; }
-
         public bool IsFinished => Status != GameStatus.InProgress;
-
         private readonly List<Move> _moves = [];
-
         public IReadOnlyCollection<Move> Moves => _moves.AsReadOnly();
-
         private readonly List<string> _positionHistory = [];
-
         public bool CanUndo => _moves.Count > 0;
 
         public bool CanClaimDrawByThreefoldRepetition =>
@@ -39,12 +28,13 @@ namespace CheckmateAcademy.Domain.Entities
         public bool CanClaimDrawByFiftyMoveRule =>
             !IsFinished && ChessBoard.Position.HalfmoveClock >= 100;
 
-        public Game(int id, int userId, int botId)
+        public Game(int id, int userId, int botId, Color playerColor = Color.White)
             : this(
                 id,
                 userId,
                 botId,
-                CreateInitialFenPosition())
+                CreateInitialFenPosition(),
+                playerColor)
         {
         }
 
@@ -52,12 +42,14 @@ namespace CheckmateAcademy.Domain.Entities
             int id,
             int userId,
             int botId,
-            ChessBoardSetup initialPosition)
+            ChessBoardSetup initialPosition,
+            Color playerColor = Color.White)
             : this(
                 id,
                 userId,
                 botId,
-                CreateFenPosition(initialPosition))
+                CreateFenPosition(initialPosition),
+                playerColor)
         {
         }
 
@@ -65,16 +57,21 @@ namespace CheckmateAcademy.Domain.Entities
             int id,
             int userId,
             int botId,
-            FenPosition initialPosition)
+            FenPosition initialPosition,
+            Color playerColor = Color.White)
         {
             DomainValidation.PositiveId(id, nameof(id));
             DomainValidation.PositiveId(userId, nameof(userId));
             DomainValidation.PositiveId(botId, nameof(botId));
             DomainValidation.NotNull(initialPosition, nameof(initialPosition));
 
+            if (!Enum.IsDefined(playerColor))
+                throw new DomainException("Invalid player color.");
+
             Id = id;
             UserId = userId;
             BotId = botId;
+            PlayerColor = playerColor;
 
             InitialPosition = initialPosition;
             ChessBoard = CreateBoard(initialPosition);
@@ -97,6 +94,20 @@ namespace CheckmateAcademy.Domain.Entities
             _positionHistory.Add(GetPositionKey(ChessBoard));
 
             UpdateGameStatus();
+        }
+
+        public void Resign()
+        {
+            if (IsFinished)
+                throw new DomainException("The game has already finished.");
+
+            Winner = PlayerColor == Color.White
+                ? Color.Black
+                : Color.White;
+
+            Status = Winner == Color.White
+                ? GameStatus.WhiteWon
+                : GameStatus.BlackWon;
         }
 
         public void UndoLastMove()
@@ -186,9 +197,7 @@ namespace CheckmateAcademy.Domain.Entities
             }
 
             if (HasInsufficientMaterial())
-            {
                 SetDraw();
-            }
         }
 
         private void SetDraw()
