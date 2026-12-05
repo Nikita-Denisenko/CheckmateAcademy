@@ -9,5 +9,6 @@
         public string InitialFen { get; set; } = string.Empty;
         public List<string> Moves { get; set; } = [];
         public string Result { get; set; } = "*";
+        public DateTime? StartedAt { get; set; }
     }
 }

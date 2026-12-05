@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
 using CheckmateAcademy.Application.Interfaces.Repositories;
 using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Infrastructure.Configuration;
@@ -45,15 +46,7 @@ namespace CheckmateAcademy.Infrastructure.Repositories
 
         public async Task<List<Game>> GetAllGamesAsync(CancellationToken ct)
         {
-            EnsureFileExists();
-
-            var json = await File.ReadAllTextAsync(
-                _storageOptions.GamesFilePath,
-                ct);
-
-            var gamesData = JsonSerializer.Deserialize<List<GameData>>(
-                json,
-                JsonOptions) ?? [];
+            var gamesData = await ReadGamesDataAsync(ct);
 
             return gamesData
                 .Select(GameMapper.ToDomain)
@@ -67,18 +60,56 @@ namespace CheckmateAcademy.Infrastructure.Repositories
             return games.FirstOrDefault(g => g.Id == id);
         }
 
+        public async Task<Game?> GetUnfinishedGameByUserAndBotAsync(
+            int userId,
+            int botId,
+            CancellationToken ct)
+        {
+            var gamesData = await ReadGamesDataAsync(ct);
+
+            var unfinishedGame = gamesData.FirstOrDefault(game =>
+                game.UserId == userId &&
+                game.BotId == botId &&
+                game.Result == "*");
+
+            return unfinishedGame is null
+                ? null
+                : GameMapper.ToDomain(unfinishedGame);
+        }
+
         public async Task UpdateGameAsync(Game game, CancellationToken ct)
         {
-            var games = await GetAllGamesAsync(ct);
+            ArgumentNullException.ThrowIfNull(game);
 
-            var index = games.FindIndex(g => g.Id == game.Id);
+            var gamesData = await ReadGamesDataAsync(ct);
+
+            var index = gamesData.FindIndex(g => g.Id == game.Id);
 
             if (index == -1)
                 throw new InvalidOperationException("Game not found");
 
-            games[index] = game;
+            gamesData[index] = GameMapper.ToData(game);
 
-            await WriteGamesAsync(games, ct);
+            var json = JsonSerializer.Serialize(gamesData, JsonOptions);
+
+            await File.WriteAllTextAsync(
+                _storageOptions.GamesFilePath,
+                json,
+                ct);
+        }
+
+        private async Task<List<GameData>> ReadGamesDataAsync(
+            CancellationToken ct)
+        {
+            EnsureFileExists();
+
+            var json = await File.ReadAllTextAsync(
+                _storageOptions.GamesFilePath,
+                ct);
+
+            return JsonSerializer.Deserialize<List<GameData>>(
+                json,
+                JsonOptions) ?? [];
         }
 
         private async Task WriteGamesAsync(
@@ -112,7 +143,10 @@ namespace CheckmateAcademy.Infrastructure.Repositories
         public async Task<int> GetNextIdAsync(CancellationToken ct)
         {
             var entities = await GetAllGamesAsync(ct);
-            return entities.Count == 0 ? 1 : checked(entities.Max(x => x.Id) + 1);
+
+            return entities.Count == 0
+                ? 1
+                : checked(entities.Max(x => x.Id) + 1);
         }
     }
 }

@@ -39,9 +39,6 @@
 **/*.unity
 **/*.mat
 **/*.fbx
-**/*.png
-**/*.jpg
-**/*.jpeg
 **/*.tga
 **/*.psd
 **/*.ai

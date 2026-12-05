@@ -297,6 +297,11 @@ public class ChessAnalysisServiceTests
             cancellationToken.ThrowIfCancellationRequested();
             yield break;
         }
+
+        public Task<string> GetBestMoveForSkillAsync(string fen, int skillLevel, int thinkTimeMilliseconds, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     private sealed class FakeFenConverter : IFenConverter
@@ -346,5 +351,10 @@ public class ChessAnalysisServiceTests
 
         public Task<int> GetNextIdAsync(CancellationToken ct)
             => throw new NotImplementedException();
+
+        public Task<Game?> GetUnfinishedGameByUserAndBotAsync(int userId, int botId, CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

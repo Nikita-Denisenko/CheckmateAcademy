@@ -160,10 +160,10 @@ namespace CheckmateAcademy.Domain.Entities
 
         private static void ValidateThinkTime(int thinkTimeMilliseconds)
         {
-            if (thinkTimeMilliseconds < 100 || thinkTimeMilliseconds > 60000)
+            if (thinkTimeMilliseconds < 20 || thinkTimeMilliseconds > 60000)
                 throw new ArgumentOutOfRangeException(
                     nameof(thinkTimeMilliseconds),
-                    "Think time must be between 100 and 60000 milliseconds.");
+                    "Think time must be between 20 and 60000 milliseconds.");
         }
     }
 }

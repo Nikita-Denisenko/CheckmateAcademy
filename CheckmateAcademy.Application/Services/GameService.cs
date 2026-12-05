@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Application.DTOs.Requests.Games;
+﻿
+using CheckmateAcademy.Application.DTOs.Requests.Games;
 using CheckmateAcademy.Application.DTOs.Responses.Bots;
 using CheckmateAcademy.Application.DTOs.Responses.Games;
 using CheckmateAcademy.Application.Interfaces.ChessEngine;
@@ -57,6 +58,15 @@ namespace CheckmateAcademy.Application.Services
                     $"Бот с идентификатором {request.BotId} не найден.");
             }
 
+            Game? unfinishedGame =
+                await _gameRepository.GetUnfinishedGameByUserAndBotAsync(
+                    userId,
+                    bot.Id,
+                    ct);
+
+            if (unfinishedGame is not null)
+                return ToResponse(unfinishedGame);
+
             Color playerColor = request.PlayerColor ??
                 (Random.Shared.Next(2) == 0
                     ? Color.White
@@ -73,6 +83,21 @@ namespace CheckmateAcademy.Application.Services
             await _gameRepository.CreateGameAsync(game, ct);
 
             return ToResponse(game);
+        }
+
+        public async Task<bool> HasUnfinishedGameAsync(
+            int botId,
+            CancellationToken ct = default)
+        {
+            int userId = GetCurrentUserId();
+
+            Game? unfinishedGame =
+                await _gameRepository.GetUnfinishedGameByUserAndBotAsync(
+                    userId,
+                    botId,
+                    ct);
+
+            return unfinishedGame is not null;
         }
 
         public async Task<GameResponse> MakeMoveAsync(
@@ -381,6 +406,9 @@ namespace CheckmateAcademy.Application.Services
                 IsFinished = game.IsFinished,
                 CanUndo = game.CanUndo,
                 Fen = GetCurrentFen(game),
+                StartedAt = game.StartedAt == DateTime.MinValue
+                    ? null
+                    : game.StartedAt,
                 Pieces = game.ChessBoard.Pieces
                     .Select(piece => new GamePieceResponse
                     {

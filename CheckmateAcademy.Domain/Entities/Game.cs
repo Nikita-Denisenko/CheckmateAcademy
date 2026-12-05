@@ -17,9 +17,13 @@ namespace CheckmateAcademy.Domain.Entities
         public GameStatus Status { get; private set; }
         public Color? Winner { get; private set; }
         public bool IsFinished => Status != GameStatus.InProgress;
+        public DateTime? StartedAt { get; private set; }
+
         private readonly List<Move> _moves = [];
         public IReadOnlyCollection<Move> Moves => _moves.AsReadOnly();
+
         private readonly List<string> _positionHistory = [];
+
         public bool CanUndo => _moves.Count > 0;
 
         public bool CanClaimDrawByThreefoldRepetition =>
@@ -28,13 +32,18 @@ namespace CheckmateAcademy.Domain.Entities
         public bool CanClaimDrawByFiftyMoveRule =>
             !IsFinished && ChessBoard.Position.HalfmoveClock >= 100;
 
-        public Game(int id, int userId, int botId, Color playerColor = Color.White)
+        public Game(
+            int id,
+            int userId,
+            int botId,
+            Color playerColor = Color.White)
             : this(
                 id,
                 userId,
                 botId,
                 CreateInitialFenPosition(),
-                playerColor)
+                playerColor,
+                DateTime.UtcNow)
         {
         }
 
@@ -49,7 +58,8 @@ namespace CheckmateAcademy.Domain.Entities
                 userId,
                 botId,
                 CreateFenPosition(initialPosition),
-                playerColor)
+                playerColor,
+                DateTime.UtcNow)
         {
         }
 
@@ -59,6 +69,23 @@ namespace CheckmateAcademy.Domain.Entities
             int botId,
             FenPosition initialPosition,
             Color playerColor = Color.White)
+            : this(
+                id,
+                userId,
+                botId,
+                initialPosition,
+                playerColor,
+                DateTime.UtcNow)
+        {
+        }
+
+        public Game(
+            int id,
+            int userId,
+            int botId,
+            FenPosition initialPosition,
+            Color playerColor,
+            DateTime? startedAt)
         {
             DomainValidation.PositiveId(id, nameof(id));
             DomainValidation.PositiveId(userId, nameof(userId));
@@ -72,6 +99,7 @@ namespace CheckmateAcademy.Domain.Entities
             UserId = userId;
             BotId = botId;
             PlayerColor = playerColor;
+            StartedAt = startedAt;
 
             InitialPosition = initialPosition;
             ChessBoard = CreateBoard(initialPosition);
@@ -108,6 +136,29 @@ namespace CheckmateAcademy.Domain.Entities
             Status = Winner == Color.White
                 ? GameStatus.WhiteWon
                 : GameStatus.BlackWon;
+        }
+
+        public void RestorePersistedResult(
+            GameStatus status,
+            Color? winner)
+        {
+            if (!Enum.IsDefined(status))
+                throw new DomainException("Invalid game status.");
+
+            bool isValidResult = status switch
+            {
+                GameStatus.InProgress => winner is null,
+                GameStatus.WhiteWon => winner == Color.White,
+                GameStatus.BlackWon => winner == Color.Black,
+                GameStatus.Draw => winner is null,
+                _ => false
+            };
+
+            if (!isValidResult)
+                throw new DomainException("Invalid persisted game result.");
+
+            Status = status;
+            Winner = winner;
         }
 
         public void UndoLastMove()

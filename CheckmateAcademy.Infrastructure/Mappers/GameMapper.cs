@@ -13,9 +13,11 @@ namespace CheckmateAcademy.Infrastructure.Mappers
             ArgumentNullException.ThrowIfNull(data);
 
             if (string.IsNullOrWhiteSpace(data.InitialFen))
+            {
                 throw new ArgumentException(
                     "Initial FEN cannot be empty.",
                     nameof(data));
+            }
 
             if (!Enum.TryParse<Color>(
                     data.PlayerColor,
@@ -35,13 +37,16 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 data.UserId,
                 data.BotId,
                 initialPosition,
-                playerColor);
+                playerColor,
+                data.StartedAt ?? DateTime.MinValue);
 
             foreach (var san in data.Moves)
             {
                 var move = SanParser.Parse(san, game.ChessBoard);
                 game.MakeMove(move);
             }
+
+            RestoreResult(game, data.Result);
 
             return game;
         }
@@ -55,7 +60,8 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 game.UserId,
                 game.BotId,
                 game.InitialPosition,
-                game.PlayerColor);
+                game.PlayerColor,
+                game.StartedAt);
 
             var moves = new List<string>();
 
@@ -90,8 +96,43 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 PlayerColor = game.PlayerColor.ToString(),
                 InitialFen = FenConverter.ToFen(game.InitialPosition),
                 Moves = moves,
-                Result = GetResult(game)
+                Result = GetResult(game),
+                StartedAt = game.StartedAt == DateTime.MinValue
+                    ? null
+                    : game.StartedAt
             };
+        }
+
+        private static void RestoreResult(Game game, string result)
+        {
+            switch (result)
+            {
+                case "*":
+                    return;
+
+                case "1-0":
+                    game.RestorePersistedResult(
+                        GameStatus.WhiteWon,
+                        Color.White);
+                    return;
+
+                case "0-1":
+                    game.RestorePersistedResult(
+                        GameStatus.BlackWon,
+                        Color.Black);
+                    return;
+
+                case "1/2-1/2":
+                    game.RestorePersistedResult(
+                        GameStatus.Draw,
+                        null);
+                    return;
+
+                default:
+                    throw new ArgumentException(
+                        $"Invalid game result: {result}.",
+                        nameof(result));
+            }
         }
 
         private static string GetResult(Game game)

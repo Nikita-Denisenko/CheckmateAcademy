@@ -1,7 +1,9 @@
-﻿using System.Collections.ObjectModel;
+﻿
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using System.Windows.Media;
 using CheckmateAcademy.Application.DTOs.Requests.Games;
 using CheckmateAcademy.Application.DTOs.Responses.Bots;
 using CheckmateAcademy.Application.DTOs.Responses.Games;
@@ -12,6 +14,12 @@ namespace CheckmateAcademy.Presentation.ViewModels
 {
     public sealed class BotSelectionViewModel : INotifyPropertyChanged
     {
+        private static readonly Brush NewGameBrush =
+            new SolidColorBrush(Color.FromRgb(37, 99, 235));
+
+        private static readonly Brush ContinueGameBrush =
+            new SolidColorBrush(Color.FromRgb(13, 148, 136));
+
         private readonly IBotService _botService;
         private readonly IGameService _gameService;
         private readonly Action<GameResponse, BotResponse> _gameCreated;
@@ -21,6 +29,9 @@ namespace CheckmateAcademy.Presentation.ViewModels
         private string _selectedColorOption = "Случайно";
         private bool _isLoading;
         private bool _isStarting;
+        private bool _isCheckingGame;
+        private bool _hasUnfinishedGame;
+        private int _gameCheckVersion;
         private string _statusMessage = string.Empty;
         private GameResponse? _createdGame;
 
@@ -36,6 +47,16 @@ namespace CheckmateAcademy.Presentation.ViewModels
         ];
 
         public ICommand StartGameCommand => _startGameCommand;
+
+        public string StartGameButtonText =>
+            HasUnfinishedGame
+                ? "Продолжить партию"
+                : "Начать партию";
+
+        public Brush StartGameButtonBackground =>
+            HasUnfinishedGame
+                ? ContinueGameBrush
+                : NewGameBrush;
 
         public BotResponse? SelectedBot
         {
@@ -53,6 +74,8 @@ namespace CheckmateAcademy.Presentation.ViewModels
                 _startGameCommand.RaiseCanExecuteChanged();
 
                 StatusMessage = string.Empty;
+
+                _ = CheckUnfinishedGameAsync(value);
             }
         }
 
@@ -101,7 +124,43 @@ namespace CheckmateAcademy.Presentation.ViewModels
             }
         }
 
-        public bool CanStartGame => SelectedBot is not null && !IsStarting;
+        public bool IsCheckingGame
+        {
+            get => _isCheckingGame;
+            private set
+            {
+                if (_isCheckingGame == value)
+                    return;
+
+                _isCheckingGame = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanStartGame));
+
+                _startGameCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        public bool HasUnfinishedGame
+        {
+            get => _hasUnfinishedGame;
+            private set
+            {
+                if (_hasUnfinishedGame == value)
+                    return;
+
+                _hasUnfinishedGame = value;
+
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StartGameButtonText));
+                OnPropertyChanged(nameof(StartGameButtonBackground));
+            }
+        }
+
+        public bool CanStartGame =>
+            SelectedBot is not null &&
+            !IsStarting &&
+            !IsCheckingGame;
 
         public string StatusMessage
         {
@@ -177,15 +236,66 @@ namespace CheckmateAcademy.Presentation.ViewModels
             }
         }
 
+        private async Task CheckUnfinishedGameAsync(BotResponse? bot)
+        {
+            int checkVersion = ++_gameCheckVersion;
+
+            HasUnfinishedGame = false;
+
+            if (bot is null)
+            {
+                IsCheckingGame = false;
+                return;
+            }
+
+            try
+            {
+                IsCheckingGame = true;
+
+                bool hasUnfinishedGame =
+                    await _gameService.HasUnfinishedGameAsync(bot.Id);
+
+                if (checkVersion != _gameCheckVersion ||
+                    SelectedBot?.Id != bot.Id)
+                {
+                    return;
+                }
+
+                HasUnfinishedGame = hasUnfinishedGame;
+            }
+            catch (Exception exception)
+            {
+                if (checkVersion == _gameCheckVersion)
+                {
+                    StatusMessage =
+                        $"Не удалось проверить партию: {exception.Message}";
+                }
+            }
+            finally
+            {
+                if (checkVersion == _gameCheckVersion)
+                    IsCheckingGame = false;
+            }
+        }
+
         private async Task StartGameAsync()
         {
-            if (SelectedBot is null || IsStarting)
+            if (SelectedBot is null ||
+                IsStarting ||
+                IsCheckingGame)
+            {
                 return;
+            }
+
+            BotResponse selectedBot = SelectedBot;
 
             try
             {
                 IsStarting = true;
-                StatusMessage = "Создаём новую партию...";
+
+                StatusMessage = HasUnfinishedGame
+                    ? "Продолжаем партию..."
+                    : "Создаём новую партию...";
 
                 ChessColor? playerColor = SelectedColorOption switch
                 {
@@ -199,16 +309,18 @@ namespace CheckmateAcademy.Presentation.ViewModels
                 CreatedGame = await _gameService.StartGameAsync(
                     new StartGameRequest
                     {
-                        BotId = SelectedBot.Id,
+                        BotId = selectedBot.Id,
                         PlayerColor = playerColor
                     });
 
-                _gameCreated(CreatedGame, SelectedBot);
+                StatusMessage = "Партия готова. Открываем доску...";
+
+                _gameCreated(CreatedGame, selectedBot);
             }
             catch (Exception exception)
             {
                 StatusMessage =
-                    $"Не удалось начать партию: {exception.Message}";
+                    $"Не удалось открыть партию: {exception.Message}";
             }
             finally
             {

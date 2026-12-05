@@ -6,11 +6,11 @@
     "Quote": "Я только учусь, так что не смейся!",
     "Description": "Начальный уровень игры. Миса только знакомится с шахматами, пробует разные ходы и иногда забывает о защите собственных фигур. Отличный соперник для первых партий и освоения основ.",
     "AvatarPath": "Assets/Bots/misa.jpg",
-    "Rating": 300,
+    "Rating": 800,
     "Level": 1,
     "EngineSkillLevel": 0,
     "SearchDepth": 1,
-    "ThinkTimeMilliseconds": 100
+    "ThinkTimeMilliseconds": 50
   },
   {
     "Id": 2,
@@ -19,11 +19,11 @@
     "Quote": "Я не собираюсь играть осторожно.",
     "Description": "Предпочитает агрессивный стиль, активные атаки и рискованные решения. Не боится осложнять позицию и постоянно ищет возможность перехватить инициативу.",
     "AvatarPath": "Assets/Bots/mello.jpg",
-    "Rating": 800,
+    "Rating": 1400,
     "Level": 2,
-    "EngineSkillLevel": 1,
-    "SearchDepth": 2,
-    "ThinkTimeMilliseconds": 250
+    "EngineSkillLevel": 0,
+    "SearchDepth": 1,
+    "ThinkTimeMilliseconds": 100
   },
   {
     "Id": 3,
@@ -32,11 +32,11 @@
     "Quote": "Твой следующий ход уже просчитан.",
     "Description": "Предпочитает точную позиционную игру, аккуратно улучшает расположение фигур и терпеливо выстраивает давление. Любит находить скрытые тактические возможности и ловушки.",
     "AvatarPath": "Assets/Bots/near.jpg",
-    "Rating": 1400,
+    "Rating": 2000,
     "Level": 3,
-    "EngineSkillLevel": 4,
-    "SearchDepth": 4,
-    "ThinkTimeMilliseconds": 500
+    "EngineSkillLevel": 1,
+    "SearchDepth": 2,
+    "ThinkTimeMilliseconds": 250
   },
   {
     "Id": 4,
@@ -45,7 +45,7 @@
     "Quote": "Я уже знаю результат этой партии.",
     "Description": "Сильный и уверенный соперник. Сочетает глубокий расчёт с точной позиционной игрой, наказывает за неточности и редко упускает выгодные возможности.",
     "AvatarPath": "Assets/Bots/light.jpg",
-    "Rating": 2200,
+    "Rating": 2400,
     "Level": 4,
     "EngineSkillLevel": 15,
     "SearchDepth": 12,

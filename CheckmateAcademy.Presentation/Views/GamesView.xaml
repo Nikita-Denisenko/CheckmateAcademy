@@ -1,0 +1,538 @@
+﻿<UserControl x:Class="CheckmateAcademy.Presentation.Views.GamesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:CheckmateAcademy.Presentation.Converters"
+             xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <converters:AvatarPathConverter x:Key="AvatarPathConverter"/>
+
+        <SolidColorBrush x:Key="PrimaryText" Color="#F8FAFF"/>
+        <SolidColorBrush x:Key="SecondaryText" Color="#B8CBE5"/>
+        <SolidColorBrush x:Key="Accent" Color="#60A5FA"/>
+        <SolidColorBrush x:Key="CardBackground" Color="#172F50"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#365F8E"/>
+
+        <DropShadowEffect x:Key="WhitePieceShadow"
+                          Color="#000000"
+                          BlurRadius="0.7"
+                          ShadowDepth="0.17"
+                          Direction="270"
+                          Opacity="0.75"/>
+
+        <DropShadowEffect x:Key="BlackPieceShadow"
+                          Color="#000000"
+                          BlurRadius="0.7"
+                          ShadowDepth="0.17"
+                          Direction="270"
+                          Opacity="0.55"/>
+
+        <Style x:Key="HistoryPieceStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+            <Setter Property="FontSize" Value="11.3"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="{Binding PieceBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Effect" Value="{StaticResource BlackPieceShadow}"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Opacity" Value="1"/>
+
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsWhitePiece}" Value="True">
+                    <Setter Property="Effect" Value="{StaticResource WhitePieceShadow}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GameButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#172F50"/>
+            <Setter Property="BorderBrush" Value="#365F8E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="17,15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="GameBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="19"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="15"
+                                                  ShadowDepth="2"
+                                                  Opacity="0.16"
+                                                  Color="#000000"/>
+                            </Border.Effect>
+
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="GameBorder"
+                                        Property="Background"
+                                        Value="#1C3A60"/>
+                                <Setter TargetName="GameBorder"
+                                        Property="BorderBrush"
+                                        Value="#70B5FF"/>
+                                <Setter TargetName="GameBorder"
+                                        Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="22"
+                                                          ShadowDepth="0"
+                                                          Opacity="0.3"
+                                                          Color="#398BFF"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="GameBorder"
+                                        Property="Background"
+                                        Value="#294D79"/>
+                                <Setter TargetName="GameBorder"
+                                        Property="BorderBrush"
+                                        Value="#A0D0FF"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="GameBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="BoardSquareTemplate">
+            <Border Background="{Binding SquareBrush}"
+                    SnapsToDevicePixels="True">
+                <TextBlock Text="{Binding PieceSymbol}"
+                           Style="{StaticResource HistoryPieceStyle}"/>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="GameTemplate">
+            <Button Style="{StaticResource GameButtonStyle}"
+                    Click="OpenGame_Click"
+                    Tag="{Binding Game}"
+                    Margin="0,0,0,13">
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="66"
+                            Height="66"
+                            CornerRadius="17"
+                            Background="#28517E"
+                            BorderBrush="#659FE0"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            VerticalAlignment="Center">
+
+                        <Grid>
+                            <TextBlock Text="♛"
+                                       FontFamily="Segoe UI Symbol"
+                                       FontSize="38"
+                                       Foreground="#A8D4FF"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+
+                            <Image Source="{Binding AvatarPath, Converter={StaticResource AvatarPathConverter}}"
+                                   Stretch="UniformToFill"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Width="112"
+                            Height="112"
+                            CornerRadius="11"
+                            BorderBrush="#75A9DC"
+                            BorderThickness="1"
+                            Background="#29496B"
+                            ClipToBounds="True"
+                            Margin="15,0,0,0"
+                            VerticalAlignment="Center">
+
+                        <ItemsControl ItemsSource="{Binding BoardSquares}"
+                                      ItemTemplate="{StaticResource BoardSquareTemplate}"
+                                      SnapsToDevicePixels="True">
+
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <primitives:UniformGrid Rows="8"
+                                                            Columns="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Border>
+
+                    <StackPanel Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Margin="17,0,12,0">
+
+                        <TextBlock Text="{Binding BotName}"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource PrimaryText}"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,6,0,0">
+
+                            <TextBlock Text="{Binding BotTitle}"
+                                       FontSize="12"
+                                       Foreground="#C5DDF8"/>
+
+                            <TextBlock Text="  ·  "
+                                       FontSize="12"
+                                       Foreground="#79A9D9"/>
+
+                            <TextBlock Text="{Binding BotRating, StringFormat={}Рейтинг {0}}"
+                                       FontSize="12"
+                                       Foreground="#C5DDF8"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,10,0,0">
+
+                            <Border Background="#24466D"
+                                    CornerRadius="7"
+                                    Padding="8,4">
+
+                                <TextBlock Text="{Binding PlayerColorText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#C6E2FF"/>
+                            </Border>
+
+                            <Border Background="#213B5D"
+                                    CornerRadius="7"
+                                    Padding="8,4"
+                                    Margin="7,0,0,0">
+
+                                <TextBlock Text="{Binding MoveCount, StringFormat={}{0} ходов}"
+                                           FontSize="11"
+                                           Foreground="#D0E4FA"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Right"
+                                Margin="10,0,23,0">
+
+                        <Border Background="#24466D"
+                                BorderBrush="#426F9F"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,5"
+                                HorizontalAlignment="Right">
+
+                            <TextBlock Text="{Binding DateText, TargetNullValue=Дата неизвестна}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#D5E9FF"
+                                       HorizontalAlignment="Right"/>
+                        </Border>
+
+                        <TextBlock Text="{Binding TimeText}"
+                                   FontSize="12"
+                                   Foreground="#AFC9E8"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,7,0,0"/>
+
+                        <Border Background="{Binding ResultBackground}"
+        BorderBrush="{Binding ResultBorder}"
+        BorderThickness="1"
+        CornerRadius="9"
+        Width="112"
+        Padding="11,6"
+        Margin="0,10,0,0"
+        HorizontalAlignment="Right">
+
+                            <StackPanel Orientation="Horizontal"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+                                <TextBlock Text="{Binding ResultIcon}"
+                   FontSize="13"
+                   FontWeight="Bold"
+                   Foreground="{Binding ResultForeground}"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,0"/>
+
+                                <TextBlock Text="{Binding Result}"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="{Binding ResultForeground}"
+                   VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Border Grid.Column="4"
+                            Width="32"
+                            Height="32"
+                            CornerRadius="11"
+                            Background="#254B75"
+                            BorderBrush="#416E9D"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+
+                        <TextBlock Text="›"
+                                   FontSize="25"
+                                   Foreground="#C5E1FF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Margin="0,-3,0,0"/>
+                    </Border>
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="34,28,34,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="0,0,0,25">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel VerticalAlignment="Center">
+
+                <TextBlock Text="Мои партии"
+                           FontSize="31"
+                           FontWeight="Bold"
+                           Foreground="#F8FAFF"/>
+
+                <TextBlock Text="Твои шахматные сражения и лучшие моменты"
+                           FontSize="14"
+                           Foreground="#B7CCE6"
+                           Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Width="58"
+                    Height="58"
+                    CornerRadius="18"
+                    Background="#1B3C62"
+                    BorderBrush="#467CB4"
+                    BorderThickness="1"
+                    VerticalAlignment="Center">
+
+                <TextBlock Text="♛"
+                           FontFamily="Segoe UI Symbol"
+                           FontSize="35"
+                           Foreground="#91C8FF"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1"
+                Background="#193858"
+                BorderBrush="#467DB5"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="18,15"
+                Margin="0,0,0,21">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Width="43"
+                        Height="43"
+                        CornerRadius="14"
+                        Background="#315F91"
+                        BorderBrush="#639CD4"
+                        BorderThickness="1">
+
+                    <TextBlock Text="♟"
+                               FontFamily="Segoe UI Symbol"
+                               FontSize="25"
+                               Foreground="#D0E8FF"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Margin="14,0,10,0">
+
+                    <TextBlock Text="История твоих игр"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="#FFFFFF"/>
+
+                    <TextBlock Text="Выбери партию и разбери каждый свой ход"
+                               FontSize="12"
+                               Foreground="#C0D8F2"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <Border Grid.Column="2"
+                        Background="#2A5684"
+                        BorderBrush="#659BD0"
+                        BorderThickness="1"
+                        CornerRadius="11"
+                        Padding="14,8"
+                        VerticalAlignment="Center">
+
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                        <Ellipse Width="7"
+                                 Height="7"
+                                 Fill="#8BD4FF"
+                                 Margin="0,0,8,0"/>
+
+                        <TextBlock x:Name="GamesCountText"
+                                   Text="0 партий"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0,0,7,0">
+
+                <ItemsControl x:Name="GamesList"
+                              ItemTemplate="{StaticResource GameTemplate}"/>
+
+            </ScrollViewer>
+
+            <Border x:Name="LoadingPanel"
+                    Background="#172F4D"
+                    BorderBrush="#365F8B"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    Padding="25"
+                    Visibility="Collapsed">
+
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <ProgressBar Width="190"
+                                 Height="5"
+                                 IsIndeterminate="True"
+                                 Background="#345273"
+                                 Foreground="#79BDFF"
+                                 BorderThickness="0"/>
+
+                    <TextBlock Text="Загружаем историю партий..."
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="#D6E9FF"
+                               Margin="0,18,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="EmptyPanel"
+                    Background="#172F4D"
+                    BorderBrush="#3C6692"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    Padding="30"
+                    Visibility="Collapsed">
+
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <Border Width="88"
+                            Height="88"
+                            CornerRadius="26"
+                            Background="#254D78"
+                            BorderBrush="#5A94CC"
+                            BorderThickness="1">
+
+                        <TextBlock Text="♛"
+                                   FontFamily="Segoe UI Symbol"
+                                   FontSize="56"
+                                   Foreground="#A6D4FF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock Text="Здесь пока пусто"
+                               FontSize="21"
+                               FontWeight="Bold"
+                               Foreground="#FFFFFF"
+                               HorizontalAlignment="Center"
+                               Margin="0,19,0,0"/>
+
+                    <TextBlock Text="Сыграй первую партию с ботом — она появится здесь"
+                               FontSize="13"
+                               Foreground="#BBD2ED"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"
+                               Margin="0,9,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="ErrorPanel"
+                    Background="#402B3A"
+                    BorderBrush="#A65B76"
+                    BorderThickness="1"
+                    CornerRadius="19"
+                    Padding="24"
+                    Visibility="Collapsed">
+
+                <StackPanel HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <TextBlock Text="Не удалось загрузить партии"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#FFE7EF"
+                               HorizontalAlignment="Center"/>
+
+                    <TextBlock x:Name="ErrorText"
+                               Text=""
+                               FontSize="13"
+                               Foreground="#F0C8D6"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Margin="0,9,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

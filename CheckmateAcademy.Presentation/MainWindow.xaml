@@ -291,6 +291,19 @@
 
                     <Button Style="{StaticResource NavigationButton}"
                             Command="{Binding NavigateCommand}"
+                            CommandParameter="Games">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="♜"
+                                       FontSize="22"
+                                       Width="34"
+                                       Foreground="#80B9F5"
+                                       FontFamily="Segoe UI Symbol"/>
+                            <TextBlock Text="Мои партии" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavigationButton}"
+                            Command="{Binding NavigateCommand}"
                             CommandParameter="Analysis">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🔍" FontSize="20" Width="34"

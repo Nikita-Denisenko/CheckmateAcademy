@@ -1,9 +1,14 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CheckmateAcademy.Application.DTOs.Requests.ChessAnalysis;
+using CheckmateAcademy.Application.DTOs.Responses.Bots;
 using CheckmateAcademy.Application.DTOs.Responses.ChessAnalysis;
 using CheckmateAcademy.Application.DTOs.Responses.Games;
 using CheckmateAcademy.Application.Interfaces.ChessEngine;
@@ -11,7 +16,6 @@ using CheckmateAcademy.Application.Interfaces.Services;
 using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
-using CheckmateAcademy.Presentation.Models;
 using ChessCastlingRights = CheckmateAcademy.Domain.Enums.CastlingRights;
 
 namespace CheckmateAcademy.Presentation.Views
@@ -21,21 +25,27 @@ namespace CheckmateAcademy.Presentation.Views
         private readonly IChessAnalysisService _analysisService;
         private readonly IFenConverter _fenConverter;
         private readonly GameResponse? _sourceGame;
+        private readonly List<string> _sourceMoves = [];
+        private readonly List<string> _sourceSanMoves = [];
+        private readonly List<string> _freeMoves = [];
+        private readonly BotResponse? _opponent;
 
         private CancellationTokenSource? _analysisCancellation;
         private Task? _analysisTask;
-
-        private AnalysisMoveNode? _rootNode;
-        private AnalysisMoveNode? _selectedNode;
 
         private bool _isLoaded;
         private bool _isPaused;
         private bool _isRestoringPosition;
         private bool _sourceGameLoaded;
+        private bool _isCustomPosition;
 
+        private int _currentPly;
         private int _selectedMultiPv = 3;
 
         private bool IsGameAnalysis => _sourceGame is not null;
+
+        private IReadOnlyList<string> NavigationMoves =>
+            IsGameAnalysis ? _sourceMoves : _freeMoves;
 
         public AnalysisView(
             IChessAnalysisService analysisService,
@@ -56,19 +66,18 @@ namespace CheckmateAcademy.Presentation.Views
             Loaded += AnalysisView_Loaded;
             Unloaded += AnalysisView_Unloaded;
 
+            UpdateOpponentInfo();
             UpdateMultiPvButtons();
             UpdateVariationVisibility();
-
-            MoveTilesScrollViewer.Visibility = Visibility.Collapsed;
-            MoveHistoryScrollViewer.Visibility = Visibility.Visible;
-
+            UpdateNavigationButtons();
             UpdateMoveHistory();
         }
 
         public AnalysisView(
             IChessAnalysisService analysisService,
             IFenConverter fenConverter,
-            GameResponse game)
+            GameResponse game,
+            BotResponse? opponent = null)
             : this(analysisService, fenConverter)
         {
             ArgumentNullException.ThrowIfNull(game);
@@ -81,9 +90,80 @@ namespace CheckmateAcademy.Presentation.Views
             }
 
             _sourceGame = game;
+            _opponent = opponent;
+            _sourceMoves.AddRange(game.Moves);
 
-            MoveTilesScrollViewer.Visibility = Visibility.Visible;
-            MoveHistoryScrollViewer.Visibility = Visibility.Collapsed;
+            UpdateOpponentInfo();
+            UpdateNavigationButtons();
+            UpdateMoveHistory();
+        }
+
+        private void UpdateOpponentInfo()
+        {
+            if (!IsGameAnalysis)
+            {
+                OpponentPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            OpponentPanel.Visibility = Visibility.Visible;
+
+            if (_opponent is null)
+            {
+                OpponentNameText.Text = "Неизвестный бот";
+                OpponentTitleText.Text = "Шахматный соперник";
+                OpponentRatingText.Text = "Рейтинг не указан";
+                OpponentAvatar.Source = null;
+                OpponentAvatar.Visibility = Visibility.Collapsed;
+                OpponentAvatarPlaceholder.Visibility = Visibility.Visible;
+                return;
+            }
+
+            OpponentNameText.Text = _opponent.Name;
+            OpponentTitleText.Text = _opponent.Title;
+            OpponentRatingText.Text = $"{_opponent.Rating} ELO";
+
+            ImageSource? avatar = LoadOpponentAvatar(_opponent.AvatarPath);
+
+            OpponentAvatar.Source = avatar;
+            OpponentAvatar.Visibility = avatar is null
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+
+            OpponentAvatarPlaceholder.Visibility = avatar is null
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        private static ImageSource? LoadOpponentAvatar(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+
+            string absolutePath = Path.IsPathRooted(path)
+                ? path
+                : Path.Combine(AppContext.BaseDirectory, path);
+
+            if (!File.Exists(absolutePath))
+                return null;
+
+            try
+            {
+                BitmapImage image = new();
+
+                image.BeginInit();
+                image.UriSource = new Uri(absolutePath, UriKind.Absolute);
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                image.EndInit();
+                image.Freeze();
+
+                return image;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private void AnalysisView_Loaded(
@@ -94,10 +174,27 @@ namespace CheckmateAcademy.Presentation.Views
 
             try
             {
+                _isRestoringPosition = true;
+
+                bool playerWasBlack = IsGameAnalysis &&
+                    string.Equals(
+                        _sourceGame!.PlayerColor,
+                        "Black",
+                        StringComparison.OrdinalIgnoreCase);
+
+                ChessBoard.SetFlipped(playerWasBlack);
+
                 if (IsGameAnalysis)
+                {
                     LoadSourceGame();
+                }
                 else
+                {
+                    _freeMoves.Clear();
+                    _currentPly = 0;
+                    _isCustomPosition = false;
                     ChessBoard.Board = new ChessBoard();
+                }
             }
             catch (Exception exception)
             {
@@ -105,8 +202,13 @@ namespace CheckmateAcademy.Presentation.Views
                 EngineStatusText.Text = "ОШИБКА";
                 return;
             }
+            finally
+            {
+                _isRestoringPosition = false;
+            }
 
             UpdateMoveHistory();
+            UpdateNavigationButtons();
 
             if (_isPaused)
             {
@@ -122,6 +224,7 @@ namespace CheckmateAcademy.Presentation.Views
             RoutedEventArgs e)
         {
             _isLoaded = false;
+
             StopAnalysis();
             ChessBoard.ClearAnalysisArrows();
         }
@@ -131,54 +234,142 @@ namespace CheckmateAcademy.Presentation.Views
             if (_sourceGameLoaded || _sourceGame is null)
                 return;
 
+            _sourceGameLoaded = true;
+            _currentPly = 0;
+            _isCustomPosition = false;
+
+            BuildSourceSanMoves();
+            RestorePosition(0);
+        }
+
+        private void BuildSourceSanMoves()
+        {
+            _sourceSanMoves.Clear();
+
+            if (_sourceMoves.Count == 0)
+                return;
+
+            ChessBoardView formatter = new();
+
+            foreach (string uciMove in _sourceMoves)
+            {
+                if (!formatter.TryPlayUciMove(uciMove))
+                {
+                    throw new InvalidOperationException(
+                        $"Не удалось прочитать ход партии: {uciMove}");
+                }
+            }
+
+            _sourceSanMoves.AddRange(formatter.MoveHistory);
+        }
+
+        private void NavigateToPly(int ply)
+        {
+            int targetPly = Math.Clamp(
+                ply,
+                0,
+                NavigationMoves.Count);
+
+            RestorePosition(targetPly);
+
+            if (_isLoaded && !_isPaused)
+                StartAnalysis();
+
+            if (_isPaused)
+                SetPausedState();
+        }
+
+        private void RestorePosition(int targetPly)
+        {
+            StopAnalysis();
+
             _isRestoringPosition = true;
 
             try
             {
                 ChessBoard.Board = new ChessBoard();
 
-                _rootNode = new AnalysisMoveNode(GetCurrentFen());
-                _selectedNode = _rootNode;
+                IReadOnlyList<string> moves = NavigationMoves;
 
-                AnalysisMoveNode currentNode = _rootNode;
-
-                foreach (string uciMove in _sourceGame.Moves)
+                for (int i = 0; i < targetPly; i++)
                 {
+                    string uciMove = moves[i];
+
                     if (!ChessBoard.TryPlayUciMove(uciMove))
                     {
                         throw new InvalidOperationException(
-                            $"Не удалось восстановить ход партии: {uciMove}");
+                            $"Не удалось восстановить ход: {uciMove}");
                     }
-
-                    IReadOnlyList<string> history = ChessBoard.MoveHistory;
-
-                    if (history.Count == 0)
-                    {
-                        throw new InvalidOperationException(
-                            "История доски не содержит восстановленный ход.");
-                    }
-
-                    currentNode = currentNode.AddChild(
-                        uciMove,
-                        history[^1],
-                        GetCurrentFen(),
-                        AnalysisMoveSource.MainLine);
                 }
 
-                _selectedNode = currentNode;
-                _sourceGameLoaded = true;
-
-                UpdateMoveTiles();
+                _currentPly = targetPly;
+                _isCustomPosition = false;
             }
             finally
             {
                 _isRestoringPosition = false;
             }
+
+            UpdateMoveHistory();
+            UpdateNavigationButtons();
+            ResetAnalysisDisplay();
         }
 
-        private string GetCurrentFen()
+        private void FirstMoveButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            return _fenConverter.ToFen(CreateFenPosition());
+            NavigateToPly(0);
+        }
+
+        private void PreviousMoveButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (IsGameAnalysis && _isCustomPosition)
+                return;
+
+            NavigateToPly(_currentPly - 1);
+        }
+
+        private void NextMoveButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (IsGameAnalysis && _isCustomPosition)
+                return;
+
+            NavigateToPly(_currentPly + 1);
+        }
+
+        private void LastMoveButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            NavigateToPly(NavigationMoves.Count);
+        }
+
+        private void UpdateNavigationButtons()
+        {
+            int totalMoves = NavigationMoves.Count;
+
+            if (IsGameAnalysis && _isCustomPosition)
+            {
+                FirstMoveButton.IsEnabled = true;
+                PreviousMoveButton.IsEnabled = false;
+                NextMoveButton.IsEnabled = false;
+                LastMoveButton.IsEnabled = true;
+
+                MoveIndexText.Text = "Свободная позиция";
+                return;
+            }
+
+            FirstMoveButton.IsEnabled = _currentPly > 0;
+            PreviousMoveButton.IsEnabled = _currentPly > 0;
+            NextMoveButton.IsEnabled = _currentPly < totalMoves;
+            LastMoveButton.IsEnabled = _currentPly < totalMoves;
+
+            MoveIndexText.Text = $"Позиция {_currentPly} / {totalMoves}";
         }
 
         private void ChessBoard_PositionChanged(
@@ -188,8 +379,24 @@ namespace CheckmateAcademy.Presentation.Views
             if (_isRestoringPosition)
                 return;
 
+            if (IsGameAnalysis)
+            {
+                if (ChessBoard.MoveHistory.Count == 0)
+                {
+                    _currentPly = 0;
+                    _isCustomPosition = false;
+                }
+            }
+            else
+            {
+                int actualPly = ChessBoard.MoveHistory.Count;
+
+                if (actualPly < _currentPly)
+                    _currentPly = actualPly;
+            }
+
             UpdateMoveHistory();
-            SynchronizeSelectedNode();
+            UpdateNavigationButtons();
             ResetAnalysisDisplay();
 
             if (!_isLoaded)
@@ -206,62 +413,6 @@ namespace CheckmateAcademy.Presentation.Views
             StartAnalysis();
         }
 
-        private void SynchronizeSelectedNode()
-        {
-            if (!IsGameAnalysis || _selectedNode is null)
-                return;
-
-            string currentFen = GetCurrentFen();
-
-            AnalysisMoveNode? current = _selectedNode;
-
-            while (current is not null)
-            {
-                if (string.Equals(
-                        current.Fen,
-                        currentFen,
-                        StringComparison.Ordinal))
-                {
-                    _selectedNode = current;
-                    UpdateMoveTiles();
-                    return;
-                }
-
-                current = current.Parent;
-            }
-
-            AnalysisMoveNode? matchingNode = FindNodeByFen(
-                _rootNode,
-                currentFen);
-
-            if (matchingNode is not null)
-            {
-                _selectedNode = matchingNode;
-                UpdateMoveTiles();
-            }
-        }
-
-        private static AnalysisMoveNode? FindNodeByFen(
-            AnalysisMoveNode? node,
-            string fen)
-        {
-            if (node is null)
-                return null;
-
-            if (string.Equals(node.Fen, fen, StringComparison.Ordinal))
-                return node;
-
-            foreach (AnalysisMoveNode child in node.Children)
-            {
-                AnalysisMoveNode? result = FindNodeByFen(child, fen);
-
-                if (result is not null)
-                    return result;
-            }
-
-            return null;
-        }
-
         private void ChessBoard_MoveHistoryChanged(
             object? sender,
             EventArgs e)
@@ -274,299 +425,154 @@ namespace CheckmateAcademy.Presentation.Views
             object? sender,
             MoveMadeEventArgs e)
         {
-            if (_isRestoringPosition ||
-                !IsGameAnalysis ||
-                _selectedNode is null)
-            {
+            if (_isRestoringPosition)
                 return;
+
+            if (IsGameAnalysis)
+            {
+                _isCustomPosition = true;
+            }
+            else
+            {
+                RegisterFreeMove(e.Move);
             }
 
-            IReadOnlyList<string> history = ChessBoard.MoveHistory;
-
-            if (history.Count == 0)
-                return;
-
-            string uciMove = ToUci(e.Move);
-            string sanMove = history[^1];
-
-            AnalysisMoveNode child = _selectedNode.AddChild(
-                uciMove,
-                sanMove,
-                GetCurrentFen(),
-                AnalysisMoveSource.User);
-
-            _selectedNode = child;
-
-            UpdateMoveTiles();
             UpdateMoveHistory();
+            UpdateNavigationButtons();
         }
 
-        private static string ToUci(Move move)
+        private void RegisterFreeMove(Move move)
         {
-            string from = ToAlgebraic(move.From);
-            string to = ToAlgebraic(move.To);
+            string uciMove = ConvertMoveToUci(move);
 
-            string promotion = move.Promotion switch
+            if (_currentPly < _freeMoves.Count &&
+                string.Equals(
+                    _freeMoves[_currentPly],
+                    uciMove,
+                    StringComparison.OrdinalIgnoreCase))
             {
-                PieceType.Queen => "q",
-                PieceType.Rook => "r",
-                PieceType.Bishop => "b",
-                PieceType.Knight => "n",
-                _ => string.Empty
-            };
-
-            return $"{from}{to}{promotion}";
-        }
-
-        private static string ToAlgebraic(BoardPosition position)
-        {
-            char file = (char)('a' + position.Column - 1);
-            int rank = 9 - position.Row;
-
-            return $"{file}{rank}";
-        }
-
-        private void SelectNode(AnalysisMoveNode node)
-        {
-            if (_rootNode is null)
-                return;
-
-            StopAnalysis();
-            _isRestoringPosition = true;
-
-            try
-            {
-                ChessBoard.Board = new ChessBoard();
-
-                foreach (AnalysisMoveNode pathNode in node.GetPathFromRoot())
-                {
-                    if (!ChessBoard.TryPlayUciMove(pathNode.UciMove!))
-                    {
-                        throw new InvalidOperationException(
-                            $"Не удалось перейти к ходу {pathNode.SanMove}.");
-                    }
-                }
-
-                _selectedNode = node;
-            }
-            catch (Exception exception)
-            {
-                ShowAnalysisError(exception.Message);
+                _currentPly++;
                 return;
             }
-            finally
+
+            if (_currentPly < _freeMoves.Count)
             {
-                _isRestoringPosition = false;
+                _freeMoves.RemoveRange(
+                    _currentPly,
+                    _freeMoves.Count - _currentPly);
             }
 
-            UpdateMoveTiles();
-            UpdateMoveHistory();
-            ResetAnalysisDisplay();
-
-            if (_isLoaded && !_isPaused)
-                StartAnalysis();
-
-            if (_isPaused)
-                SetPausedState();
+            _freeMoves.Add(uciMove);
+            _currentPly++;
         }
 
-        private void UpdateMoveTiles()
+        private static string ConvertMoveToUci(Move move)
         {
-            if (!IsGameAnalysis || _rootNode is null)
-                return;
+            StringBuilder result = new();
 
-            MoveTilesPanel.Children.Clear();
+            result.Append((char)('a' + move.From.Column - 1));
+            result.Append((char)('0' + 9 - move.From.Row));
+            result.Append((char)('a' + move.To.Column - 1));
+            result.Append((char)('0' + 9 - move.To.Row));
 
-            SetSelectedFlags(_rootNode);
-
-            StackPanel mainLinePanel = new()
+            if (move.Promotion.HasValue)
             {
-                Orientation = Orientation.Horizontal,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            AnalysisMoveNode current = _rootNode;
-
-            while (true)
-            {
-                AnalysisMoveNode? next = current.Children.FirstOrDefault(
-                    node => node.Source == AnalysisMoveSource.MainLine);
-
-                if (next is null)
-                    break;
-
-                AddMoveTile(mainLinePanel, next);
-                current = next;
+                result.Append(move.Promotion.Value switch
+                {
+                    PieceType.Queen => 'q',
+                    PieceType.Rook => 'r',
+                    PieceType.Bishop => 'b',
+                    PieceType.Knight => 'n',
+                    _ => throw new ArgumentOutOfRangeException(
+                        nameof(move.Promotion))
+                });
             }
 
-            MoveTilesPanel.Children.Add(mainLinePanel);
-
-            AddUserBranches(_rootNode, 0);
-        }
-
-        private void SetSelectedFlags(AnalysisMoveNode node)
-        {
-            node.IsSelected = ReferenceEquals(node, _selectedNode);
-
-            foreach (AnalysisMoveNode child in node.Children)
-                SetSelectedFlags(child);
-        }
-
-        private void AddUserBranches(
-            AnalysisMoveNode parent,
-            int depth)
-        {
-            foreach (AnalysisMoveNode branch in parent.Children.Where(
-                         node => node.Source == AnalysisMoveSource.User))
-            {
-                StackPanel branchContainer = new()
-                {
-                    Margin = new Thickness(12 + depth * 12, 5, 0, 0)
-                };
-
-                TextBlock branchLabel = new()
-                {
-                    Text = $"Вариант после {parent.DisplayText}",
-                    Foreground = CreateBrush("#7799BD"),
-                    FontSize = 9,
-                    Margin = new Thickness(0, 0, 0, 3)
-                };
-
-                branchContainer.Children.Add(branchLabel);
-
-                WrapPanel branchMoves = new()
-                {
-                    Orientation = Orientation.Horizontal
-                };
-
-                AnalysisMoveNode current = branch;
-
-                while (true)
-                {
-                    AddMoveTile(branchMoves, current);
-
-                    AnalysisMoveNode? next = current.Children.FirstOrDefault(
-                        node => node.Source == AnalysisMoveSource.User);
-
-                    if (next is null)
-                        break;
-
-                    current = next;
-                }
-
-                branchContainer.Children.Add(branchMoves);
-
-                MoveTilesPanel.Children.Add(branchContainer);
-
-                AddUserBranches(branch, depth + 1);
-            }
-        }
-
-        private void AddMoveTile(
-            Panel panel,
-            AnalysisMoveNode node)
-        {
-            bool isWhiteMove = node.Ply % 2 == 1;
-            bool isSelected = node.IsSelected;
-
-            Button button = new()
-            {
-                Tag = node,
-                Margin = new Thickness(2, 1, 2, 1),
-                Padding = new Thickness(7, 4, 7, 4),
-                MinWidth = 48,
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Background = CreateBrush(
-                    isSelected
-                        ? "#315F91"
-                        : isWhiteMove
-                            ? "#243B57"
-                            : "#172B43"),
-                BorderBrush = CreateBrush(
-                    isSelected ? "#8CC4FF" : "#345477"),
-                BorderThickness = new Thickness(1),
-                ToolTip = node.DisplayText,
-                Content = CreateMoveTileContent(node, isWhiteMove)
-            };
-
-            button.Click += MoveTile_Click;
-
-            panel.Children.Add(button);
-        }
-
-        private UIElement CreateMoveTileContent(
-            AnalysisMoveNode node,
-            bool isWhiteMove)
-        {
-            StackPanel content = new()
-            {
-                Orientation = Orientation.Horizontal
-            };
-
-            TextBlock number = new()
-            {
-                Text = $"{node.MoveNumber}{(isWhiteMove ? "." : "...")}",
-                Foreground = CreateBrush("#8CA8C8"),
-                FontSize = 9,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 5, 0)
-            };
-
-            TextBlock san = new()
-            {
-                Text = node.SanMove,
-                Foreground = CreateBrush("#F1F6FF"),
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            content.Children.Add(number);
-            content.Children.Add(san);
-
-            return content;
-        }
-
-        private void MoveTile_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            if (sender is Button { Tag: AnalysisMoveNode node })
-                SelectNode(node);
+            return result.ToString();
         }
 
         private void UpdateMoveHistory()
         {
+            if (IsGameAnalysis)
+            {
+                UpdateSourceGameHistory();
+                return;
+            }
+
             IReadOnlyList<string> moves = ChessBoard.MoveHistory;
+
+            MoveHistory.Inlines.Clear();
 
             if (moves.Count == 0)
             {
                 MoveHistory.Text = "Пока нет ходов";
-                MovesPlaceholder.Text = "Начальная позиция";
+                MovesPlaceholder.Text = "Сделай первый ход";
                 return;
             }
-
-            StringBuilder builder = new();
 
             for (int i = 0; i < moves.Count; i++)
             {
                 if (i % 2 == 0)
                 {
-                    if (builder.Length > 0)
-                        builder.Append("   ");
+                    if (i > 0)
+                        MoveHistory.Inlines.Add(new Run("   "));
 
-                    builder.Append(i / 2 + 1);
-                    builder.Append(". ");
+                    MoveHistory.Inlines.Add(
+                        new Run($"{i / 2 + 1}. "));
                 }
 
-                builder.Append(moves[i]);
+                MoveHistory.Inlines.Add(new Run(moves[i]));
 
                 if (i % 2 == 0 && i < moves.Count - 1)
-                    builder.Append(' ');
+                    MoveHistory.Inlines.Add(new Run(" "));
             }
 
-            MoveHistory.Text = builder.ToString();
             MovesPlaceholder.Text = $"{moves.Count} полуходов";
+        }
+
+        private void UpdateSourceGameHistory()
+        {
+            MoveHistory.Inlines.Clear();
+
+            if (_sourceSanMoves.Count == 0)
+            {
+                MoveHistory.Text = "В партии пока нет ходов";
+                MovesPlaceholder.Text = "Начальная позиция";
+                return;
+            }
+
+            for (int i = 0; i < _sourceSanMoves.Count; i++)
+            {
+                if (i % 2 == 0)
+                {
+                    if (i > 0)
+                        MoveHistory.Inlines.Add(new Run("   "));
+
+                    MoveHistory.Inlines.Add(
+                        new Run($"{i / 2 + 1}. "));
+                }
+
+                Run moveRun = new(_sourceSanMoves[i]);
+
+                if (i == _currentPly - 1)
+                {
+                    moveRun.Background = CreateBrush("#2C5D91");
+                    moveRun.Foreground = Brushes.White;
+                    moveRun.FontWeight = FontWeights.Bold;
+                }
+                else
+                {
+                    moveRun.Foreground = CreateBrush("#B4C7E0");
+                }
+
+                MoveHistory.Inlines.Add(moveRun);
+
+                if (i % 2 == 0 && i < _sourceSanMoves.Count - 1)
+                    MoveHistory.Inlines.Add(new Run(" "));
+            }
+
+            MovesPlaceholder.Text =
+                $"Партия · {_sourceSanMoves.Count} полуходов";
         }
 
         private void AnalyzeButton_Click(
@@ -576,6 +582,12 @@ namespace CheckmateAcademy.Presentation.Views
             if (_isPaused)
             {
                 _isPaused = false;
+                StartAnalysis();
+                return;
+            }
+
+            if (_analysisCancellation is null)
+            {
                 StartAnalysis();
                 return;
             }
@@ -627,6 +639,7 @@ namespace CheckmateAcademy.Presentation.Views
             Task? previousAnalysis = _analysisTask;
 
             _analysisCancellation = cancellation;
+
             _analysisTask = RunAnalysisAsync(
                 cancellation,
                 previousAnalysis);
@@ -713,6 +726,9 @@ namespace CheckmateAcademy.Presentation.Views
                     _analysisCancellation = null;
 
                     EngineStatusText.Text = "ГОТОВО";
+                    EngineStatusBadge.Background = CreateBrush("#244B3D");
+                    EngineStatusBadge.BorderBrush = CreateBrush("#4D9B78");
+
                     EvaluationDescription.Text = "Анализ завершён";
 
                     AnalyzeButton.Content = "↻  Анализировать";
@@ -748,6 +764,11 @@ namespace CheckmateAcademy.Presentation.Views
             {
                 cancellation.Dispose();
             }
+        }
+
+        private string GetCurrentFen()
+        {
+            return _fenConverter.ToFen(CreateFenPosition());
         }
 
         private FenPosition CreateFenPosition()

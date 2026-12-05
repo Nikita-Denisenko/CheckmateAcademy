@@ -1154,6 +1154,18 @@ namespace CheckmateAcademy.Presentation
                 : side;
         }
 
+        public void SetFlipped(bool isFlipped)
+        {
+            if (_isFlipped == isFlipped)
+                return;
+
+            _isFlipped = isFlipped;
+
+            BuildBoard();
+            RenderBoard();
+            RenderAnalysisArrows();
+        }
+
         private sealed record MoveHistoryEntry(Move Move, string San);
     }
 

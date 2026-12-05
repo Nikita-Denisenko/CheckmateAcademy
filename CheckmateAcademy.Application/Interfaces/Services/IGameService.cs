@@ -1,4 +1,5 @@
-﻿using CheckmateAcademy.Application.DTOs.Requests.Games;
+﻿
+using CheckmateAcademy.Application.DTOs.Requests.Games;
 using CheckmateAcademy.Application.DTOs.Responses.Games;
 
 namespace CheckmateAcademy.Application.Interfaces.Services
@@ -7,6 +8,10 @@ namespace CheckmateAcademy.Application.Interfaces.Services
     {
         Task<GameResponse> StartGameAsync(
             StartGameRequest request,
+            CancellationToken ct = default);
+
+        Task<bool> HasUnfinishedGameAsync(
+            int botId,
             CancellationToken ct = default);
 
         Task<GameResponse> MakeMoveAsync(

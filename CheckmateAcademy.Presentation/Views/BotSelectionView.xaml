@@ -25,7 +25,7 @@
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="{x:Type Button}">
-            <Setter Property="Background" Value="#2563A6"/>
+            <Setter Property="Background" Value="{Binding StartGameButtonBackground}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#579BE0"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -47,14 +47,22 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#347CC0"/>
-                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#8CC4FF"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.88"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderBrush"
+                                        Value="#8CC4FF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1D4F83"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.72"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -495,11 +503,12 @@
                                    HorizontalAlignment="Center"
                                    Margin="0,0,0,10"/>
 
-                        <Button Content="Начать партию"
+                        <Button Content="{Binding StartGameButtonText}"
+                                Background="{Binding StartGameButtonBackground}"
                                 Style="{StaticResource PrimaryButton}"
                                 Command="{Binding StartGameCommand}"
                                 IsEnabled="{Binding CanStartGame}"
-                                MinWidth="180"/>
+                                MinWidth="220"/>
 
                         <TextBlock Text="{Binding StatusMessage}"
                                    FontSize="11"

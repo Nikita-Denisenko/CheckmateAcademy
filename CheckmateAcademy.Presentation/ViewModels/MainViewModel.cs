@@ -1,7 +1,15 @@
 ﻿
+using System;
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using CheckmateAcademy.Application.DTOs.Requests.Profile;
 using CheckmateAcademy.Application.DTOs.Responses.Bots;
 using CheckmateAcademy.Application.DTOs.Responses.Games;
 using CheckmateAcademy.Application.Interfaces.ChessEngine;
@@ -81,6 +89,57 @@ namespace CheckmateAcademy.Presentation.ViewModels
             Navigate("Home");
         }
 
+        public async Task<ImageSource?> LoadProfileAvatarAsync()
+        {
+            if (_currentUserService.UserId is not int userId)
+                return null;
+
+            var profile = await _userService.GetUserProfileAsync(
+                new GetUserProfileRequest(userId),
+                CancellationToken.None);
+
+            if (string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                return null;
+
+            try
+            {
+                Uri? avatarUri = null;
+
+                if (Uri.TryCreate(
+                    profile.AvatarUrl,
+                    UriKind.Absolute,
+                    out var absoluteUri) &&
+                    (absoluteUri.IsFile ||
+                     absoluteUri.Scheme == Uri.UriSchemeHttp ||
+                     absoluteUri.Scheme == Uri.UriSchemeHttps))
+                {
+                    avatarUri = absoluteUri;
+                }
+                else if (File.Exists(profile.AvatarUrl))
+                {
+                    avatarUri = new Uri(
+                        Path.GetFullPath(profile.AvatarUrl),
+                        UriKind.Absolute);
+                }
+
+                if (avatarUri is null)
+                    return null;
+
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.UriSource = avatarUri;
+                bitmap.EndInit();
+                bitmap.Freeze();
+
+                return bitmap;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private void Navigate(object? parameter)
         {
             if (parameter is not string page)
@@ -99,6 +158,11 @@ namespace CheckmateAcademy.Presentation.ViewModels
                     _botService,
                     _gameService,
                     OnGameCreated),
+
+                "Games" => new GamesView(
+                    _gameService,
+                    _botService,
+                    OnAnalyzeGame),
 
                 "Study" => new StudyView(),
 
@@ -122,6 +186,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
                 "Courses" => ("Курсы", "Изучай теорию и закрепляй знания на практике"),
                 "Tasks" => ("Задачи", "Развивай тактическое мышление"),
                 "Bot" => ("Игра с ботом", "Выбери соперника и начни партию"),
+                "Games" => ("Мои партии", "История твоих шахматных партий"),
                 "Study" => ("Студии", "Работай с шахматными студиями"),
                 "Analysis" => ("Анализ", "Исследуй позиции и разбирай варианты ходов"),
                 "Profile" => ("Мой профиль", "Твоя шахматная история и достижения"),
@@ -146,12 +211,32 @@ namespace CheckmateAcademy.Presentation.ViewModels
             PageSubtitle = $"Игра против {bot.Name}";
         }
 
-        private void OnAnalyzeGame(GameResponse game)
+        private async void OnAnalyzeGame(GameResponse game)
         {
-            CurrentView = new AnalysisView(
-                _chessAnalysisService,
-                _fenConverter,
-                game);
+            if (!game.IsFinished)
+                return;
+
+            try
+            {
+                List<BotResponse> bots = await _botService.GetAllBotsAsync();
+
+                BotResponse? bot = bots.FirstOrDefault(
+                    item => item.Id == game.BotId);
+
+                CurrentView = new AnalysisView(
+                    _chessAnalysisService,
+                    _fenConverter,
+                    game,
+                    bot);
+            }
+            catch
+            {
+                CurrentView = new AnalysisView(
+                    _chessAnalysisService,
+                    _fenConverter,
+                    game,
+                    null);
+            }
 
             PageTitle = "Анализ партии";
             PageSubtitle = "Разбери сыгранную партию и исследуй альтернативные продолжения";

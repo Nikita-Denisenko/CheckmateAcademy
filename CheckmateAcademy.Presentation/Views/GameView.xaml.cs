@@ -76,12 +76,17 @@ namespace CheckmateAcademy.Presentation.Views
             }
         }
 
-        public bool CanResign => !IsFinished && !IsThinking;
+        public bool CanResign =>
+            !IsFinished &&
+            !IsThinking &&
+            !_isProcessingMove &&
+            !IsBotTurn();
 
         public bool CanRetryBot =>
             !IsFinished && !IsThinking && IsBotTurn();
 
-        public int MoveCount => _game.Moves.Count;
+        public int MoveCount =>
+            _game.Moves.Count / 2 + _game.Moves.Count % 2;
 
         public string PlayerColorText =>
             _game.PlayerColor == "White"
@@ -165,7 +170,7 @@ namespace CheckmateAcademy.Presentation.Views
                         System.Windows.Media.Color.FromRgb(248, 113, 113));
 
         public string ResultMoveCount =>
-            $"Сделано ходов: {_game.Moves.Count}";
+            $"Сделано ходов: {_game.Moves.Count / 2 + _game.Moves.Count % 2}";
 
         public GameView(
             GameResponse game,
@@ -230,6 +235,8 @@ namespace CheckmateAcademy.Presentation.Views
             try
             {
                 _isProcessingMove = true;
+                OnPropertyChanged(nameof(CanResign));
+
                 IsThinking = true;
 
                 GameMessage =
@@ -267,6 +274,7 @@ namespace CheckmateAcademy.Presentation.Views
             {
                 _isProcessingMove = false;
                 IsThinking = false;
+                OnPropertyChanged(nameof(CanResign));
                 RefreshTextProperties();
             }
         }
@@ -322,7 +330,7 @@ namespace CheckmateAcademy.Presentation.Views
             object sender,
             RoutedEventArgs e)
         {
-            if (IsFinished || IsThinking)
+            if (!CanResign)
                 return;
 
             MessageBoxResult result = MessageBox.Show(
@@ -331,7 +339,7 @@ namespace CheckmateAcademy.Presentation.Views
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
-            if (result != MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes || !CanResign)
                 return;
 
             try
@@ -414,6 +422,7 @@ namespace CheckmateAcademy.Presentation.Views
             OnPropertyChanged(nameof(ResultAccent));
             OnPropertyChanged(nameof(ResultMoveCount));
             OnPropertyChanged(nameof(CanRetryBot));
+            OnPropertyChanged(nameof(CanResign));
         }
 
         private async Task ShowResultAfterDelayAsync()
