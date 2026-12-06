@@ -1,0 +1,188 @@
+﻿<Window x:Class="CheckmateAcademy.Presentation.Controls.Dialogs.CreateStudyChapterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480"
+        MinWidth="480"
+        MaxWidth="480"
+        Height="300"
+        MinHeight="300"
+        MaxHeight="300"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style x:Key="DialogButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#60A5FA"
+                                                  BlurRadius="0"
+                                                  ShadowDepth="0"
+                                                  Opacity="0"/>
+                            </Border.Effect>
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#60A5FA"
+                                                          BlurRadius="13"
+                                                          ShadowDepth="0"
+                                                          Opacity="0.3"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.8"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CancelButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource DialogButtonStyle}">
+            <Setter Property="Background" Value="#243B5A"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#3B5475"/>
+
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#304D70"/>
+                    <Setter Property="BorderBrush" Value="#52749C"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource DialogButtonStyle}">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3478E8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#142943"
+            BorderBrush="#3B5D83"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="26">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="НОВАЯ ГЛАВА"
+                           Foreground="#60A5FA"
+                           FontSize="10"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Создание главы"
+                           Foreground="#F1F5F9"
+                           FontSize="21"
+                           FontWeight="SemiBold"
+                           Margin="0,8,0,0"/>
+
+                <TextBlock Text="Добавь новую главу в свою шахматную студию."
+                           Foreground="#94A3B8"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1"
+                        VerticalAlignment="Center">
+                <TextBlock Text="Название главы"
+                           Foreground="#CBD5E1"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,7"/>
+
+                <TextBox x:Name="ChapterTitleInput"
+                         Height="42"
+                         Background="#0B1729"
+                         Foreground="#F1F5F9"
+                         BorderBrush="#3B5D83"
+                         BorderThickness="1"
+                         CaretBrush="#60A5FA"
+                         SelectionBrush="#2563EB"
+                         Padding="12,8"
+                         FontSize="13"
+                         VerticalContentAlignment="Center"
+                         MaxLength="80"/>
+            </StackPanel>
+
+            <Grid Grid.Row="2"
+                  Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="Отмена"
+                        Height="42"
+                        Background="#243B5A"
+                        Foreground="#CBD5E1"
+                        BorderBrush="#3B5475"
+                        BorderThickness="1"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Style="{StaticResource CancelButtonStyle}"
+                        Click="CancelButton_Click"/>
+
+                <Button Grid.Column="2"
+                        Content="Создать главу"
+                        MinWidth="142"
+                        Height="42"
+                        Padding="18,7"
+                        Background="#2563EB"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Click="CreateButton_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

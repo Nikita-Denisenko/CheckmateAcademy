@@ -1,6 +1,6 @@
 ﻿namespace CheckmateAcademy.Application.DataModels
 {
-    public class ChessBoardSetupData
+    public record ChessBoardSetupData
     {
         public List<PieceSetupData> Pieces { get; set; } = [];
     }

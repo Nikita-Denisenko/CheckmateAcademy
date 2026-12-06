@@ -1,6 +1,6 @@
 ﻿namespace CheckmateAcademy.Application.DataModels
 {
-    public class StudyData
+    public record StudyData
     {
         public int Id { get; set; }
         public int UserId { get; set; }

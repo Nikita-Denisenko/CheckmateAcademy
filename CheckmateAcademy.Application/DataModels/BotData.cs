@@ -1,7 +1,6 @@
-﻿
-namespace CheckmateAcademy.Application.DataModels
+﻿namespace CheckmateAcademy.Application.DataModels
 {
-    public class BotData
+    public record BotData
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;

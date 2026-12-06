@@ -1,6 +1,6 @@
 ﻿namespace CheckmateAcademy.Application.DataModels;
 
-public class ChessPositionData
+public record ChessPositionData
 {
     public string SideToMove { get; set; } = "White";
     public string CastlingRights { get; set; } = "None";

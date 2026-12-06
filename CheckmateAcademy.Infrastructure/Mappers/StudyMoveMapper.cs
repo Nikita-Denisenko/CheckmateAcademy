@@ -13,7 +13,10 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 new BoardPosition(data.ToRow, data.ToColumn),
                 Enum.Parse<MoveType>(data.Type, true),
                 data.Notation,
-                data.Comment);
+                data.Comment,
+                string.IsNullOrWhiteSpace(data.Promotion)
+                    ? null
+                    : Enum.Parse<PieceType>(data.Promotion, true));
         }
 
         public static StudyMoveData ToData(StudyMove move)
@@ -25,6 +28,7 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 ToRow = move.To.Row,
                 ToColumn = move.To.Column,
                 Type = move.Type.ToString(),
+                Promotion = move.Promotion?.ToString(),
                 Notation = move.Notation,
                 Comment = move.Comment
             };

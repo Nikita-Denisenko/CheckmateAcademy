@@ -1,13 +1,624 @@
 ﻿<UserControl x:Class="CheckmateAcademy.Presentation.Views.StudyView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Style="{StaticResource ContentCard}">
-        <StackPanel>
-            <TextBlock Text="Анализ партий"
-                       Style="{StaticResource PageHeading}"/>
-            <TextBlock Text="Свободная шахматная доска, настройка позиций и дерево вариантов."
-                       Style="{StaticResource DescriptionText}"
-                       Margin="0,12,0,0"/>
-        </StackPanel>
-    </Border>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:board="clr-namespace:CheckmateAcademy.Presentation"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <LinearGradientBrush x:Key="CardBackground" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1C3B65" Offset="0"/>
+            <GradientStop Color="#172D4B" Offset="0.55"/>
+            <GradientStop Color="#14243C" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="HeaderBackground" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#1D3D68" Offset="0"/>
+            <GradientStop Color="#142A47" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F1F5F9"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="SectionSubtitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#3B82F6"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#243B5A"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderBrush" Value="#3B5475"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#304D72"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#5B7DA7"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#1E3553"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#101E32"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderBrush" Value="#354D6C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="#60A5FA"/>
+            <Setter Property="SelectionBrush" Value="#2563EB"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="MoveButton" TargetType="Button">
+            <Setter Property="Background" Value="#243B5A"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="MoveBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MoveBorder" Property="Background" Value="#35577F"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="MoveBorder" Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ChapterTile" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Padding" Value="10,9"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ChapterBorder"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChapterBorder" Property="Background" Value="#263F60"/>
+                                <Setter TargetName="ChapterBorder" Property="BorderBrush" Value="#38577D"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ChapterBorder" Property="Background" Value="#244B7A"/>
+                                <Setter TargetName="ChapterBorder" Property="BorderBrush" Value="#4389D5"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="27,14,27,13">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="← Назад"
+                    Style="{StaticResource SecondaryButton}"
+                    Height="38"
+                    Margin="0,0,14,0"
+                    Click="Back_Click"/>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBox x:Name="StudyNameInput"
+                         Style="{StaticResource InputBox}"
+                         FontSize="18"
+                         FontWeight="SemiBold"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Padding="0"
+                         Height="29"/>
+
+                <TextBox x:Name="StudyDescriptionInput"
+                         Style="{StaticResource InputBox}"
+                         FontSize="12"
+                         Foreground="#94A3B8"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Padding="0"
+                         Height="24"
+                         Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    Content="Сохранить"
+                    Style="{StaticResource ActionButton}"
+                    Height="38"
+                    Margin="14,0,0,0"
+                    Click="SaveStudyInfo_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="27,0,27,17">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="225"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="330"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{StaticResource CardBackground}"
+                    CornerRadius="15"
+                    Padding="15"
+                    Margin="0,0,12,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                        <TextBlock Text="ТВОЯ СТУДИЯ"
+                                   Foreground="#60A5FA"
+                                   FontSize="10"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="Главы"
+                                   Style="{StaticResource SectionTitle}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="ChaptersList"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ItemContainerStyle="{StaticResource ChapterTile}"
+                             SelectionChanged="ChaptersList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Order}"
+                                               Foreground="#60A5FA"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Title}"
+                                               Foreground="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Foreground}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                        <Button Content="＋  Добавить главу"
+                                Style="{StaticResource ActionButton}"
+                                Height="38"
+                                Click="CreateChapter_Click"/>
+
+                        <Button Content="Переименовать главу"
+                                Style="{StaticResource SecondaryButton}"
+                                Height="36"
+                                Margin="0,8,0,0"
+                                Click="SaveChapterTitle_Click"/>
+
+                        <Button x:Name="DeleteChapterButton"
+                                Content="Удалить главу"
+                                Style="{StaticResource SecondaryButton}"
+                                Foreground="#FCA5A5"
+                                BorderBrush="#8A5260"
+                                Height="36"
+                                Margin="0,7,0,0"
+                                IsEnabled="False"
+                                Click="DeleteChapter_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1"
+        Background="#172D4B"
+        BorderBrush="#365982"
+        BorderThickness="1"
+        CornerRadius="17"
+        Padding="13"
+        Margin="0,0,12,0"
+        ClipToBounds="True">
+                <Grid>
+                    <Ellipse Width="390"
+                 Height="390"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Fill="#3B82F6"
+                 Opacity="0.10">
+                        <Ellipse.Effect>
+                            <BlurEffect Radius="85"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+
+                    <Viewbox Stretch="Uniform"
+                 MaxWidth="760"
+                 MaxHeight="780"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
+                        <board:ChessBoardView x:Name="StudyBoard"/>
+                    </Viewbox>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2.4*"/>
+                    <RowDefinition Height="1.5*"/>
+                    <RowDefinition Height="88"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{StaticResource CardBackground}"
+                        CornerRadius="15"
+                        Padding="15"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="СТУДИЯ"
+                                       Foreground="#60A5FA"
+                                       FontSize="10"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Ходы"
+                                       Style="{StaticResource SectionTitle}"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+
+                        <UniformGrid Grid.Row="1"
+                                     Columns="4"
+                                     Margin="0,10,0,0">
+                            <Button x:Name="FirstMoveButton"
+                                    Content="|◀"
+                                    ToolTip="Начало выбранной ветки"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    Margin="0,0,3,0"
+                                    Padding="3,2"
+                                    Click="FirstMove_Click"/>
+
+                            <Button x:Name="PreviousMoveButton"
+                                    Content="◀"
+                                    ToolTip="Предыдущий ход в ветке"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    Margin="2,0"
+                                    Padding="3,2"
+                                    Click="PreviousMove_Click"/>
+
+                            <Button x:Name="NextMoveButton"
+                                    Content="▶"
+                                    ToolTip="Следующий ход в ветке"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    Margin="2,0"
+                                    Padding="3,2"
+                                    Click="NextMove_Click"/>
+
+                            <Button x:Name="LastMoveButton"
+                                    Content="▶|"
+                                    ToolTip="Конец выбранного продолжения"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="30"
+                                    Margin="3,0,0,0"
+                                    Padding="3,2"
+                                    Click="LastMove_Click"/>
+                        </UniformGrid>
+
+                        <ScrollViewer Grid.Row="2"
+                                      Margin="0,10,0,10"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="MoveLinesPanel"/>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="3"
+                                Content="Удалить ветку ходов"
+                                Style="{StaticResource SecondaryButton}"
+                                Foreground="#FCA5A5"
+                                BorderBrush="#8A5260"
+                                Height="34"
+                                Click="DeleteMoveBranch_Click"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1"
+                        Background="{StaticResource CardBackground}"
+                        CornerRadius="15"
+                        Padding="12"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="АНАЛИЗ ПОЗИЦИИ"
+                                   Foreground="#60A5FA"
+                                   FontSize="10"
+                                   FontWeight="Bold"/>
+
+                        <Grid Grid.Row="1" Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="EvaluationText"
+                                       Grid.Column="0"
+                                       Text="—"
+                                       Foreground="#F8FAFC"
+                                       FontSize="23"
+                                       FontWeight="Bold"/>
+
+                            <TextBlock x:Name="EvaluationDescription"
+                                       Grid.Column="1"
+                                       Text="Ожидание анализа"
+                                       Foreground="#94A3B8"
+                                       FontSize="10"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       Margin="9,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock x:Name="EngineStatusText"
+                                   Grid.Row="2"
+                                   Text="Движок не запущен"
+                                   Foreground="#64748B"
+                                   FontSize="10"
+                                   Margin="0,3,0,0"/>
+
+                        <Grid Grid.Row="3" Margin="0,5,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       Text="Глубина анализа"
+                                       Foreground="#CBD5E1"
+                                       FontSize="11"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="AnalysisDepthText"
+                                       Grid.Column="1"
+                                       Text="35"
+                                       Foreground="#60A5FA"
+                                       FontSize="11"
+                                       FontWeight="Bold"/>
+                        </Grid>
+
+                        <Slider x:Name="DepthSlider"
+                                Grid.Row="4"
+                                Minimum="10"
+                                Maximum="35"
+                                Value="24"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Margin="0,1,0,0"
+                                ValueChanged="DepthSlider_ValueChanged"/>
+
+                        <StackPanel Grid.Row="5" Margin="0,2,0,0">
+                            <TextBlock Text="Количество вариантов"
+                                       Foreground="#CBD5E1"
+                                       FontSize="10"
+                                       Margin="0,0,0,3"/>
+
+                            <UniformGrid Columns="3">
+                                <Button x:Name="MultiPv1Button"
+                                        Content="1"
+                                        Tag="1"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="0,0,4,0"
+                                        Padding="4,2"
+                                        MinHeight="27"
+                                        Click="MultiPvButton_Click"/>
+
+                                <Button x:Name="MultiPv2Button"
+                                        Content="2"
+                                        Tag="2"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="2,0"
+                                        Padding="4,2"
+                                        MinHeight="27"
+                                        Click="MultiPvButton_Click"/>
+
+                                <Button x:Name="MultiPv3Button"
+                                        Content="3"
+                                        Tag="3"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="4,0,0,0"
+                                        Padding="4,2"
+                                        MinHeight="27"
+                                        Click="MultiPvButton_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <Button x:Name="AnalyzeButton"
+                                Grid.Row="6"
+                                Content="Анализировать"
+                                Style="{StaticResource ActionButton}"
+                                Height="34"
+                                Margin="0,5,0,0"
+                                Click="AnalyzeButton_Click"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2"
+                        Background="{StaticResource CardBackground}"
+                        CornerRadius="15"
+                        Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="ВАРИАНТЫ"
+                                   Foreground="#60A5FA"
+                                   FontSize="9"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Top"
+                                   Margin="0,2,8,0"/>
+
+                        <ScrollViewer Grid.Column="1"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <TextBlock x:Name="Variation1Text"
+                                           Text="—"
+                                           Foreground="#E2E8F0"
+                                           FontSize="10"
+                                           TextWrapping="Wrap"/>
+
+                                <TextBlock x:Name="Variation2Text"
+                                           Text="—"
+                                           Foreground="#94A3B8"
+                                           FontSize="9"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"/>
+
+                                <TextBlock x:Name="Variation3Text"
+                                           Text="—"
+                                           Foreground="#64748B"
+                                           FontSize="9"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"/>
+
+                                <TextBlock x:Name="AnalysisErrorText"
+                                           Text=""
+                                           Foreground="#FCA5A5"
+                                           FontSize="9"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
 </UserControl>

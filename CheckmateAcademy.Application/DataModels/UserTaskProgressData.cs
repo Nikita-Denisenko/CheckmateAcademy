@@ -1,6 +1,6 @@
 ﻿namespace CheckmateAcademy.Application.DataModels
 {
-    public class UserTaskProgressData
+    public record UserTaskProgressData
     {
         public int UserId { get; set; }
         public int TaskId { get; set; }

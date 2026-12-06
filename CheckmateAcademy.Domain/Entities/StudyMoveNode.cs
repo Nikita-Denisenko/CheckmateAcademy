@@ -4,9 +4,10 @@ namespace CheckmateAcademy.Domain.Entities
 {
     public class StudyMoveNode
     {
+        private readonly List<StudyMoveNode> _nextMoves = [];
+
         public int Id { get; private set; }
         public StudyMove Move { get; private set; }
-        private readonly List<StudyMoveNode> _nextMoves = [];
         public IReadOnlyCollection<StudyMoveNode> NextMoves => _nextMoves.AsReadOnly();
 
         protected StudyMoveNode()
@@ -27,20 +28,18 @@ namespace CheckmateAcademy.Domain.Entities
             Id = id;
             Move = move;
 
-            if (nextMoves != null)
-            {
-                var nodes = nextMoves.ToList();
+            if (nextMoves is null)
+                return;
 
-                if (nodes.Any(x => x.Id == id))
-                    throw new ArgumentException(
-                        "A node cannot contain itself as a continuation.");
+            var nodes = nextMoves.ToList();
 
-                if (nodes.GroupBy(x => x.Id).Any(g => g.Count() > 1))
-                    throw new ArgumentException(
-                        "Duplicate continuations are not allowed.");
+            if (nodes.Any(x => x.Id == id))
+                throw new ArgumentException("A node cannot contain itself as a continuation.");
 
-                _nextMoves.AddRange(nodes);
-            }
+            if (nodes.GroupBy(x => x.Id).Any(x => x.Count() > 1))
+                throw new ArgumentException("Duplicate continuations are not allowed.");
+
+            _nextMoves.AddRange(nodes);
         }
 
         public void AddContinuation(StudyMoveNode node)
@@ -48,12 +47,10 @@ namespace CheckmateAcademy.Domain.Entities
             ArgumentNullException.ThrowIfNull(node);
 
             if (node.Id == Id)
-                throw new InvalidOperationException(
-                    "A node cannot contain itself as a continuation.");
+                throw new InvalidOperationException("A node cannot contain itself as a continuation.");
 
             if (_nextMoves.Any(x => x.Id == node.Id))
-                throw new InvalidOperationException(
-                    "This continuation already exists.");
+                throw new InvalidOperationException("This continuation already exists.");
 
             _nextMoves.Add(node);
         }
@@ -62,9 +59,8 @@ namespace CheckmateAcademy.Domain.Entities
         {
             var node = _nextMoves.FirstOrDefault(x => x.Id == nodeId);
 
-            if (node == null)
-                throw new InvalidOperationException(
-                    "Continuation not found.");
+            if (node is null)
+                throw new InvalidOperationException("Continuation not found.");
 
             _nextMoves.Remove(node);
         }

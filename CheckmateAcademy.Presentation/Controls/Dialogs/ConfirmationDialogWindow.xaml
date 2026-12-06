@@ -1,0 +1,213 @@
+﻿<Window x:Class="CheckmateAcademy.Presentation.Controls.Dialogs.ConfirmationDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480"
+        Height="310"
+        MinWidth="480"
+        MaxWidth="480"
+        MinHeight="310"
+        MaxHeight="310"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style x:Key="DialogButtonBase" TargetType="{x:Type Button}">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="18,7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.78"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                             To="1.015"
+                                             Duration="0:0:0.14"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                             To="1.015"
+                                             Duration="0:0:0.14"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                             To="1"
+                                             Duration="0:0:0.16"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                             To="1"
+                                             Duration="0:0:0.16"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                             To="0.985"
+                                             Duration="0:0:0.07"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                             To="0.985"
+                                             Duration="0:0:0.07"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="PreviewMouseLeftButtonUp">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                             To="1.015"
+                                             Duration="0:0:0.1"/>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                             To="1.015"
+                                             Duration="0:0:0.1"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CancelButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource DialogButtonBase}">
+            <Setter Property="Background" Value="#263B55"/>
+            <Setter Property="Foreground" Value="#D5DFEC"/>
+            <Setter Property="BorderBrush" Value="#3A526F"/>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource DialogButtonBase}">
+            <Setter Property="MinWidth" Value="132"/>
+            <Setter Property="Background" Value="#87404F"/>
+            <Setter Property="Foreground" Value="#FFF5F5"/>
+            <Setter Property="BorderBrush" Value="#995263"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#101B2D"
+            BorderBrush="#304967"
+            BorderThickness="1"
+            CornerRadius="16"
+            Padding="26">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24"
+                              ShadowDepth="5"
+                              Direction="270"
+                              Opacity="0.28"
+                              Color="#000000"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="ПОДТВЕРЖДЕНИЕ"
+                           Foreground="#7DAFE8"
+                           FontSize="10"
+                           FontWeight="Bold"/>
+
+                <TextBlock x:Name="TitleText"
+                           Text="Удаление"
+                           Foreground="#E8EEF7"
+                           FontSize="21"
+                           FontWeight="SemiBold"
+                           Margin="0,8,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="MessageText"
+                           Text="Ты действительно хочешь выполнить это действие?"
+                           Foreground="#D2DCE9"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           LineHeight="22"/>
+
+                <Border Background="#282B303B"
+                        BorderBrush="#554A5263"
+                        BorderThickness="1"
+                        CornerRadius="9"
+                        Padding="12"
+                        Margin="0,17,0,0">
+                    <TextBlock x:Name="WarningText"
+                               Text="Это действие нельзя отменить."
+                               Foreground="#D99A9F"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </StackPanel>
+
+            <Grid Grid.Row="2" Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="Отмена"
+                        Style="{StaticResource CancelButtonStyle}"
+                        Click="CancelButton_Click"
+                        IsCancel="True"/>
+
+                <Button x:Name="ConfirmButton"
+                        Grid.Column="2"
+                        Content="Удалить"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Click="ConfirmButton_Click"
+                        IsDefault="True"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

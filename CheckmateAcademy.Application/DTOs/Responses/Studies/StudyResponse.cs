@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace CheckmateAcademy.Application.DTOs.Responses.Studies
+﻿namespace CheckmateAcademy.Application.DTOs.Responses.Studies
 {
-    internal class StudyResponse
-    {
-    }
+    public sealed record StudyResponse(
+        int Id,
+        string Name,
+        string? Description,
+        IReadOnlyList<StudyChapterResponse> Chapters);
 }

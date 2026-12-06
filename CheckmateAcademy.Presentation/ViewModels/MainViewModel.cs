@@ -1,10 +1,7 @@
 ﻿
-using System;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -28,6 +25,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
         private readonly IFenConverter _fenConverter;
         private readonly IBotService _botService;
         private readonly IGameService _gameService;
+        private readonly IStudyService _studyService;
 
         private object? _currentView;
         private string _pageTitle = "Главная";
@@ -74,7 +72,8 @@ namespace CheckmateAcademy.Presentation.ViewModels
             IChessAnalysisService chessAnalysisService,
             IFenConverter fenConverter,
             IBotService botService,
-            IGameService gameService)
+            IGameService gameService,
+            IStudyService studyService)
         {
             _dashboardService = dashboardService;
             _currentUserService = currentUserService;
@@ -83,6 +82,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
             _fenConverter = fenConverter;
             _botService = botService;
             _gameService = gameService;
+            _studyService = studyService;
 
             NavigateCommand = new RelayCommand(Navigate);
 
@@ -125,7 +125,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
                 if (avatarUri is null)
                     return null;
 
-                var bitmap = new BitmapImage();
+                BitmapImage bitmap = new();
                 bitmap.BeginInit();
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
                 bitmap.UriSource = avatarUri;
@@ -164,7 +164,9 @@ namespace CheckmateAcademy.Presentation.ViewModels
                     _botService,
                     OnAnalyzeGame),
 
-                "Study" => new StudyView(),
+                "Study" => new StudiesView(
+                    _studyService,
+                    OpenStudy),
 
                 "Analysis" => new AnalysisView(
                     _chessAnalysisService,
@@ -194,6 +196,19 @@ namespace CheckmateAcademy.Presentation.ViewModels
             };
 
             CurrentView = view;
+        }
+
+        private void OpenStudy(int studyId)
+        {
+            CurrentView = new StudyView(
+                _studyService,
+                _chessAnalysisService,
+                _fenConverter,
+                studyId,
+                () => Navigate("Study"));
+
+            PageTitle = "Редактор студии";
+            PageSubtitle = "Создавай шахматные позиции и исследуй варианты";
         }
 
         private void OnGameCreated(

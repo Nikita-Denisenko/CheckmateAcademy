@@ -11,7 +11,7 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 data.Id,
                 data.Title,
                 data.Order,
-                ChessBoardSetupMapper.ToDomain(data.InitialPosition),
+                FenPositionMapper.ToDomain(data.InitialPosition),
                 data.Moves.Select(StudyMoveNodeMapper.ToDomain));
         }
 
@@ -22,7 +22,7 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                 Id = chapter.Id,
                 Title = chapter.Title,
                 Order = chapter.Order,
-                InitialPosition = ChessBoardSetupMapper.ToData(chapter.InitialPosition),
+                InitialPosition = FenPositionMapper.ToData(chapter.InitialPosition),
                 Moves = chapter.Moves
                     .Select(StudyMoveNodeMapper.ToData)
                     .ToList()

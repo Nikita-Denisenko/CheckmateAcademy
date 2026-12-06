@@ -7,5 +7,6 @@ namespace CheckmateAcademy.Domain.ValueObjects.Game
         BoardPosition To,
         MoveType Type,
         string Notation,
-        string? Comment);
+        string? Comment,
+        PieceType? Promotion = null);
 }

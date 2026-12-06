@@ -342,15 +342,14 @@ namespace CheckmateAcademy.Presentation
         }
 
         public IReadOnlyList<string> FormatUciVariation(
-            IReadOnlyList<string> uciMoves)
+     IReadOnlyList<string> uciMoves)
         {
             if (uciMoves is null || uciMoves.Count == 0)
                 return [];
 
-            ChessBoard variationBoard = new();
-
-            foreach (MoveHistoryEntry historyEntry in _moveHistory)
-                variationBoard.MakeMove(historyEntry.Move);
+            ChessBoard variationBoard = new(
+                Board.CreateSetup(),
+                Board.Position);
 
             List<string> sanMoves = new(uciMoves.Count);
 

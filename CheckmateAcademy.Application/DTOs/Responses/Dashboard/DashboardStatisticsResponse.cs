@@ -5,4 +5,5 @@ public record DashboardStatisticsResponse(
     int SolvedTasksCount,
     int GamesCount,
     int ActiveCoursesCount,
-    int CompletedCoursesCount);
+    int CompletedCoursesCount,
+    int StudiesCount);
