@@ -7,4 +7,5 @@ public record ExerciseSolutionMoveData
     public int ToRow { get; set; }
     public int ToColumn { get; set; }
     public string Type { get; set; } = string.Empty;
+    public string? Promotion { get; set; }
 }

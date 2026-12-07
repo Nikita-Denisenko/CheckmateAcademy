@@ -3,6 +3,7 @@ using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
 using CheckmateAcademy.Domain.ValueObjects.Game;
+using CheckmateAcademy.Infrastructure.Converters.Chess;
 
 namespace CheckmateAcademy.Infrastructure.Mappers
 {
@@ -13,24 +14,24 @@ namespace CheckmateAcademy.Infrastructure.Mappers
         {
             ArgumentNullException.ThrowIfNull(progress);
 
+            var position = progress.CurrentBoard.Position;
+
+            var fenPosition = new FenPosition(
+                progress.CurrentBoard.CreateSetup(),
+                position.SideToMove,
+                GetCastlingAvailability(position.CastlingRights),
+                position.EnPassantTarget,
+                position.HalfmoveClock,
+                position.FullmoveNumber);
+
             return new UserTaskProgressData
             {
                 UserId = progress.UserId,
                 TaskId = progress.TaskId,
-
-                CurrentBoard = progress.CurrentBoard.Pieces
-                    .Select(piece => new PieceSetupData
-                    {
-                        Type = piece.GetType().Name,
-                        Color = piece.Color.ToString(),
-                        Row = piece.Position.Row,
-                        Column = piece.Position.Column,
-                        HasMoved = piece.HasMoved
-                    })
-                    .ToList(),
-
+                CurrentFen = FenConverter.ToFen(fenPosition),
                 Status = progress.Status.ToString(),
                 AttemptsCount = progress.AttemptsCount,
+                CurrentMoveIndex = progress.CurrentMoveIndex,
                 CompletedAt = progress.CompletedAt
             };
         }
@@ -49,39 +50,73 @@ namespace CheckmateAcademy.Infrastructure.Mappers
                     nameof(task));
             }
 
-            var pieces = data.CurrentBoard
-                .Select(piece => new PieceSetup
-                {
-                    Type = Enum.Parse<PieceType>(
-                        piece.Type,
-                        ignoreCase: true),
+            var fenPosition = FenConverter.FromFen(data.CurrentFen);
 
-                    Color = Enum.Parse<Color>(
-                        piece.Color,
-                        ignoreCase: true),
+            var castlingRights = GetCastlingRights(
+                fenPosition.CastlingAvailability);
 
-                    Position = new BoardPosition(
-                        piece.Row,
-                        piece.Column),
+            var position = new ChessPosition(
+                fenPosition.SideToMove,
+                castlingRights,
+                fenPosition.EnPassantTarget,
+                fenPosition.HalfmoveClock,
+                fenPosition.FullmoveNumber);
 
-                    HasMoved = piece.HasMoved
-                })
-                .ToList();
-
-            var setup = new ChessBoardSetup(pieces);
-            var board = new ChessBoard(setup);
+            var board = new ChessBoard(
+                fenPosition.Setup,
+                position);
 
             var status = Enum.Parse<TaskProgressStatus>(
                 data.Status,
-                ignoreCase: true);
+                true);
 
             return UserTaskProgress.Restore(
                 data.UserId,
                 task,
                 board,
                 data.AttemptsCount,
+                data.CurrentMoveIndex,
                 status,
                 data.CompletedAt);
+        }
+
+        private static string GetCastlingAvailability(
+            CastlingRights rights)
+        {
+            var result = new System.Text.StringBuilder();
+
+            if (rights.HasFlag(CastlingRights.WhiteKingSide))
+                result.Append('K');
+
+            if (rights.HasFlag(CastlingRights.WhiteQueenSide))
+                result.Append('Q');
+
+            if (rights.HasFlag(CastlingRights.BlackKingSide))
+                result.Append('k');
+
+            if (rights.HasFlag(CastlingRights.BlackQueenSide))
+                result.Append('q');
+
+            return result.Length == 0 ? "-" : result.ToString();
+        }
+
+        private static CastlingRights GetCastlingRights(string availability)
+        {
+            var rights = CastlingRights.None;
+
+            if (availability.Contains('K'))
+                rights |= CastlingRights.WhiteKingSide;
+
+            if (availability.Contains('Q'))
+                rights |= CastlingRights.WhiteQueenSide;
+
+            if (availability.Contains('k'))
+                rights |= CastlingRights.BlackKingSide;
+
+            if (availability.Contains('q'))
+                rights |= CastlingRights.BlackQueenSide;
+
+            return rights;
         }
     }
 }

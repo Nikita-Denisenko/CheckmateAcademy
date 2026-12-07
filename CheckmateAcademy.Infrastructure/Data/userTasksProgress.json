@@ -2,200 +2,289 @@
   {
     "UserId": 1,
     "TaskId": 1,
-    "CurrentBoard": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 7,
-        "Column": 7,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      }
-    ],
+    "CurrentFen": "8/4k3/1p1p4/rP2p1p1/P2nP1P1/3B4/3K4/R7 b - - 1 35",
     "Status": "InProgress",
     "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
     "CompletedAt": null
   },
   {
     "UserId": 1,
     "TaskId": 2,
-    "CurrentBoard": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Knight",
-        "Color": "White",
-        "Row": 4,
-        "Column": 4,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 5,
-        "HasMoved": false
-      }
-    ],
+    "CurrentFen": "8/1p1r1pp1/p3k2p/3n4/4K3/1P5P/P2R2P1/3R4 b - - 5 36",
     "Status": "InProgress",
     "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
     "CompletedAt": null
   },
   {
     "UserId": 1,
     "TaskId": 3,
-    "CurrentBoard": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Bishop",
-        "Color": "White",
-        "Row": 3,
-        "Column": 3,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      }
-    ],
+    "CurrentFen": "5r1k/7q/pR6/1p1p2Q1/2p4P/P7/1P4P1/7K b - - 2 40",
     "Status": "InProgress",
     "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
     "CompletedAt": null
   },
   {
     "UserId": 1,
     "TaskId": 4,
-    "CurrentBoard": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "White",
-        "Row": 7,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Pawn",
-        "Color": "Black",
-        "Row": 7,
-        "Column": 8,
-        "HasMoved": false
-      }
-    ],
+    "CurrentFen": "8/2r2pkp/p2Np1p1/2p1r3/2P5/2P4P/PP3RPK/8 w - - 0 29",
     "Status": "InProgress",
     "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
     "CompletedAt": null
   },
   {
     "UserId": 1,
     "TaskId": 5,
-    "CurrentBoard": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 5,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 4,
-        "Column": 4,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "White",
-        "Row": 1,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 5,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 1,
-        "HasMoved": false
-      }
-    ],
+    "CurrentFen": "k2r4/1p6/p3p2q/4bpp1/2Q3p1/6P1/PPK2RBr/8 w - - 2 33",
     "Status": "InProgress",
     "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 6,
+    "CurrentFen": "r1b1k2r/pp3ppp/2p1p3/2N3q1/3BPn2/2P2P2/PP1Q2PP/R4RK1 b kq - 6 15",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 7,
+    "CurrentFen": "3r4/p4R2/1pb2Pp1/n1p1Qqkp/8/P7/1P4PP/6RK w - - 3 33",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 8,
+    "CurrentFen": "r6k/q1p2p1p/1b2bPr1/p1ppP2Q/3P2p1/4B3/PP2NRPP/3R2K1 w - - 2 26",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 9,
+    "CurrentFen": "r3r1k1/p4ppp/2p2n2/1p6/3P1qb1/2NQ2R1/PPB2PP1/R1B3K1 b - - 6 18",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 10,
+    "CurrentFen": "Q1b2r1k/p2Rp2p/5bp1/q7/5P2/4B3/PPP3PP/2K2B1R b - - 0 17",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 11,
+    "CurrentFen": "2rr2k1/5ppp/p7/1p1nP3/1B1P1PP1/PK5P/2R5/3R4 b - - 5 30",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 12,
+    "CurrentFen": "r3kbnr/ppp1qppp/2n5/1B1pP3/5B2/4PQ2/PPP2PPP/RN2K2R b KQkq - 2 7",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 13,
+    "CurrentFen": "8/p5pk/1p3b1p/3r3P/6P1/3nBN2/P4PK1/3R4 b - - 4 30",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 14,
+    "CurrentFen": "r5k1/1p1r1pp1/p3pnp1/2qN4/8/1Q5P/PP3PP1/3RR1K1 w - - 0 25",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 15,
+    "CurrentFen": "2r1kbnr/pp4pp/4p3/3pq1N1/8/1P2B3/P3Q1PP/nN3RK1 w k - 0 17",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 16,
+    "CurrentFen": "5rk1/5ppp/1p6/1q3P1Q/2pp3P/6R1/6PK/8 w - - 0 31",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 17,
+    "CurrentFen": "2r3k1/2r4p/4p1p1/1p1q1pP1/p2P1P1Q/P6R/4bB2/2R3K1 w - - 6 35",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 18,
+    "CurrentFen": "2kr2r1/1bp4n/1pq1p2p/p1P5/1P3B2/P6P/5RP1/RB3QK1 b - - 4 26",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 19,
+    "CurrentFen": "rn1qrk2/ppp3pQ/3p1pP1/3Pp3/2P1P3/8/PP3PP1/R1B1K3 w Q - 3 17",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 20,
+    "CurrentFen": "3r1r1k/p6p/1p4pP/2p5/2PbBQ2/2q5/P1P1K3/5R2 w - - 1 35",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 21,
+    "CurrentFen": "3r2k1/4nppp/pq3b2/1p2p3/2r2P2/2P1NR2/PP1Q2BP/3R2K1 w - - 0 25",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 22,
+    "CurrentFen": "5r1k/pp4pp/2p5/6q1/5R2/2P5/P1P2PPP/3rR1K1 w - - 0 28",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 23,
+    "CurrentFen": "r3k2r/ppp2p1p/2n1pp2/7q/2PN2P1/2BP2b1/PP2B1P1/R2Q1RK1 b kq - 0 16",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 24,
+    "CurrentFen": "2k4r/pp3pp1/4pn2/2np2p1/8/1B1P1Pq1/PPPN3R/R2Q3K b - - 7 20",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 25,
+    "CurrentFen": "3r1k2/2p1R3/p2p2n1/1p6/1P1P2Q1/7P/5qPK/4R3 b - - 3 42",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 26,
+    "CurrentFen": "5k2/R3Rp2/6p1/1p5p/1P1r3K/2n5/7P/8 w - - 8 44",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 27,
+    "CurrentFen": "8/6p1/5pPp/4pP1P/kb1pP3/1N1K4/8/8 w - - 1 36",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 28,
+    "CurrentFen": "1r5r/p3kp2/4p2p/4P3/R4Pp1/6P1/P1P4P/4K2R b K - 2 25",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 29,
+    "CurrentFen": "3r2k1/1B3p1p/6p1/3N4/3p2r1/8/5KP1/3R4 w - - 0 36",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 30,
+    "CurrentFen": "3k4/ppp2p1r/4p2P/5n2/3PK1N1/2P5/P1P3P1/7R b - - 0 30",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 31,
+    "CurrentFen": "2rr2k1/p5p1/1p5p/2pq1p1P/8/P4QR1/5PP1/4R1K1 w - - 0 32",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
+    "CompletedAt": null
+  },
+  {
+    "UserId": 1,
+    "TaskId": 32,
+    "CurrentFen": "8/8/5k1p/6pP/1R4P1/1p2KP2/8/1r6 b - - 0 43",
+    "Status": "InProgress",
+    "AttemptsCount": 1,
+    "CurrentMoveIndex": 0,
     "CompletedAt": null
   }
 ]

@@ -20,6 +20,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
     {
         private readonly IDashboardService _dashboardService;
         private readonly ICurrentUserService _currentUserService;
+        private readonly IChessTaskCategoryService _chessTaskCategoryService;
         private readonly IUserService _userService;
         private readonly IChessAnalysisService _chessAnalysisService;
         private readonly IFenConverter _fenConverter;
@@ -73,7 +74,8 @@ namespace CheckmateAcademy.Presentation.ViewModels
             IFenConverter fenConverter,
             IBotService botService,
             IGameService gameService,
-            IStudyService studyService)
+            IStudyService studyService,
+            IChessTaskCategoryService chessTaskCategoryService)
         {
             _dashboardService = dashboardService;
             _currentUserService = currentUserService;
@@ -83,6 +85,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
             _botService = botService;
             _gameService = gameService;
             _studyService = studyService;
+            _chessTaskCategoryService = chessTaskCategoryService;
 
             NavigateCommand = new RelayCommand(Navigate);
 
@@ -152,7 +155,7 @@ namespace CheckmateAcademy.Presentation.ViewModels
                     _currentUserService),
 
                 "Courses" => new CoursesView(),
-                "Tasks" => new TasksView(),
+                "Tasks" => new TaskCategoriesView(_chessTaskCategoryService),
 
                 "Bot" => new BotSelectionView(
                     _botService,

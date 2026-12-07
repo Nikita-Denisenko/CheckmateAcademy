@@ -3,6 +3,7 @@ using CheckmateAcademy.Application.Interfaces.ChessEngine;
 using CheckmateAcademy.Application.Interfaces.Repositories;
 using CheckmateAcademy.Application.Interfaces.Services;
 using CheckmateAcademy.Application.Services;
+using CheckmateAcademy.Application.Services.ChessTasks;
 using CheckmateAcademy.Infrastructure.ChessEngine;
 using CheckmateAcademy.Infrastructure.Configuration;
 using CheckmateAcademy.Infrastructure.Repositories;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddSingleton<IUserExerciseProgressRepository, UserExerciseProgressRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
         services.AddSingleton<IUserTaskProgressRepository, UserTaskProgressRepository>();
+        services.AddSingleton<IChessTaskCategoryRepository, ChessTaskCategoryRepository>();
 
         services.AddSingleton<IAuthService, AuthService>();
         services.AddSingleton<IBotService, BotService>();
@@ -53,6 +55,7 @@ public static class DependencyInjection
         services.AddSingleton<IUserService, UserService>();
         services.AddSingleton<IDashboardService, DashboardService>();
         services.AddSingleton<ICurrentUserService, CurrentUserService>();
+        services.AddSingleton<IChessTaskCategoryService, ChessTaskCategoryService>();
 
         string stockfishPath = Path.Combine(
             AppContext.BaseDirectory,
@@ -66,6 +69,8 @@ public static class DependencyInjection
         services.AddSingleton<IChessEngine, StockfishChessEngine>();
         services.AddSingleton<IFenConverter, ChessFenConverter>();
         services.AddSingleton<IChessAnalysisService, ChessAnalysisService>();
+        services.AddSingleton<ISanParser, ChessSanParser>();
+        services.AddSingleton<ISanConverter, ChessSanConverter>();
 
         services.AddSingleton<MainViewModel>();
 

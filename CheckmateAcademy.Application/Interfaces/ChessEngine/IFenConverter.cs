@@ -1,8 +1,11 @@
 ﻿using CheckmateAcademy.Domain.ValueObjects.Game;
 
-namespace CheckmateAcademy.Application.Interfaces.ChessEngine;
-
-public interface IFenConverter
+namespace CheckmateAcademy.Application.Interfaces.ChessEngine
 {
-    string ToFen(FenPosition position);
+    public interface IFenConverter
+    {
+        string ToFen(FenPosition position);
+
+        FenPosition FromFen(string fen);
+    }
 }

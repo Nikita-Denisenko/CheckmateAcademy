@@ -32,7 +32,8 @@ public static class ExerciseMapper
                 FromColumn = m.From.Column,
                 ToRow = m.To.Row,
                 ToColumn = m.To.Column,
-                Type = m.Type.ToString()
+                Type = m.Type.ToString(),
+                Promotion = m.Promotion?.ToString()
             }).ToList()
         };
     }
@@ -53,7 +54,8 @@ public static class ExerciseMapper
         {
             From = new BoardPosition(m.FromRow, m.FromColumn),
             To = new BoardPosition(m.ToRow, m.ToColumn),
-            Type = Enum.Parse<MoveType>(m.Type)
+            Type = Enum.Parse<MoveType>(m.Type),
+            Promotion = m.Promotion is not null ? Enum.Parse<PieceType>(m.Promotion) : null
         });
 
         return new Exercise(

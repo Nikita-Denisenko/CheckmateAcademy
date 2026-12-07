@@ -1,0 +1,50 @@
+[
+  {
+    "Id": 1,
+    "Name": "Вилки",
+    "Description": "Находи ходы, которыми одна фигура одновременно атакует несколько фигур соперника.",
+    "ImagePath": "Assets/Categories/Fork.png"
+  },
+  {
+    "Id": 2,
+    "Name": "Связки",
+    "Description": "Используй связанные фигуры, чтобы ограничивать возможности соперника и выигрывать материал.",
+    "ImagePath": "Assets/Categories/Pin.png"
+  },
+  {
+    "Id": 3,
+    "Name": "Двойной удар",
+    "Description": "Создавай двойные угрозы и заставляй соперника одновременно защищаться от нескольких опасностей.",
+    "ImagePath": "Assets/Categories/DoubleAttack.png"
+  },
+  {
+    "Id": 4,
+    "Name": "Открытое нападение",
+    "Description": "Убирай одну фигуру с линии атаки, открывая удар другой фигуры.",
+    "ImagePath": "Assets/Categories/DiscoveredAttack.png"
+  },
+  {
+    "Id": 5,
+    "Name": "Отвлечение и завлечение",
+    "Description": "Заставляй фигуры соперника покидать важные позиции или заманивай их под удар.",
+    "ImagePath": "Assets/Categories/DeflectionAndDecoy.png"
+  },
+  {
+    "Id": 6,
+    "Name": "Матовые комбинации",
+    "Description": "Находи комбинации, которые приводят к мату и не оставляют королю соперника спасения.",
+    "ImagePath": "Assets/Categories/CheckmateCombinations.png"
+  },
+  {
+    "Id": 7,
+    "Name": "Защита",
+    "Description": "Находи лучшие способы отражать угрозы, спасать фигуры и укреплять позицию.",
+    "ImagePath": "Assets/Categories/Defense.png"
+  },
+  {
+    "Id": 8,
+    "Name": "Эндшпиль",
+    "Description": "Решай задачи в окончаниях и учись реализовывать преимущество в решающей стадии партии.",
+    "ImagePath": "Assets/Categories/Endgame.png"
+  }
+]

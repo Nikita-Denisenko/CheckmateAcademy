@@ -2,14 +2,22 @@
 using CheckmateAcademy.Domain.ValueObjects.Game;
 using CheckmateAcademy.Infrastructure.Converters.Chess;
 
-namespace CheckmateAcademy.Infrastructure.ChessEngine;
-
-public sealed class ChessFenConverter : IFenConverter
+namespace CheckmateAcademy.Infrastructure.ChessEngine
 {
-    public string ToFen(FenPosition position)
+    public sealed class ChessFenConverter : IFenConverter
     {
-        ArgumentNullException.ThrowIfNull(position);
+        public FenPosition FromFen(string fen)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(fen);
 
-        return FenConverter.ToFen(position);
+            return FenConverter.FromFen(fen);
+        }
+
+        public string ToFen(FenPosition position)
+        {
+            ArgumentNullException.ThrowIfNull(position);
+
+            return FenConverter.ToFen(position);
+        }
     }
 }

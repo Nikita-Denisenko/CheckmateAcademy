@@ -1,248 +1,414 @@
 [
   {
     "Id": 1,
-    "Title": "Мат в один ход",
-    "Description": "Найди ход белых, который ставит мат чёрному королю.",
-    "StartPosition": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 7,
-        "Column": 7,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      }
-    ],
+    "Title": "Вилка конём на d4",
+    "Description": "Найди тактический ход, который создаёт вилку и одновременно атакует несколько фигур соперника.",
+    "Fen": "8/4k3/1p1p4/rP2p1p1/P2nP1P1/3B4/3K4/R7 b - - 1 35",
     "Solution": [
-      {
-        "FromRow": 7,
-        "FromColumn": 7,
-        "ToRow": 7,
-        "ToColumn": 8,
-        "Type": "Move"
-      }
+      "Nb3",
+      "Kc3",
+      "Nxa1"
     ],
-    "Difficulty": 1
+    "CategoryId": 1
   },
   {
     "Id": 2,
-    "Title": "Вилка конём",
-    "Description": "Найди ход конём, который одновременно атакует короля и ферзя.",
-    "StartPosition": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Knight",
-        "Color": "White",
-        "Row": 4,
-        "Column": 4,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 5,
-        "HasMoved": false
-      }
-    ],
+    "Title": "Коневой удар по двум фигурам",
+    "Description": "Найди тактический ход, который создаёт вилку и одновременно атакует несколько фигур соперника.",
+    "Fen": "8/1p1r1pp1/p3k2p/3n4/4K3/1P5P/P2R2P1/3R4 b - - 5 36",
     "Solution": [
-      {
-        "FromRow": 4,
-        "FromColumn": 4,
-        "ToRow": 6,
-        "ToColumn": 3,
-        "Type": "Move"
-      }
+      "Nc3",
+      "Kf3",
+      "Nxd1"
     ],
-    "Difficulty": 2
+    "CategoryId": 1
   },
   {
     "Id": 3,
-    "Title": "Связка фигуры",
-    "Description": "Найди ход слоном, создающий связку чёрной фигуры с королём.",
-    "StartPosition": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Bishop",
-        "Color": "White",
-        "Row": 3,
-        "Column": 3,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      }
-    ],
+    "Title": "Ладейная вилка",
+    "Description": "Найди тактический ход, который создаёт вилку и одновременно атакует несколько фигур соперника.",
+    "Fen": "5r1k/7q/pR6/1p1p2Q1/2p4P/P7/1P4P1/7K b - - 2 40",
     "Solution": [
-      {
-        "FromRow": 3,
-        "FromColumn": 3,
-        "ToRow": 4,
-        "ToColumn": 4,
-        "Type": "Move"
-      }
+      "Rf1",
+      "Kh2",
+      "Qc7",
+      "Kh3",
+      "Qxb6"
     ],
-    "Difficulty": 3
+    "CategoryId": 1
   },
   {
     "Id": 4,
-    "Title": "Мат в два хода",
-    "Description": "Найди последовательность из двух ходов, которая приводит к мату.",
-    "StartPosition": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "White",
-        "Row": 7,
-        "Column": 1,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "Pawn",
-        "Color": "Black",
-        "Row": 7,
-        "Column": 8,
-        "HasMoved": false
-      }
-    ],
+    "Title": "Конь атакует сразу две цели",
+    "Description": "Найди тактический ход, который создаёт вилку и одновременно атакует несколько фигур соперника.",
+    "Fen": "8/2r2pkp/p2Np1p1/2p1r3/2P5/2P4P/PP3RPK/8 w - - 0 29",
     "Solution": [
-      {
-        "FromRow": 6,
-        "FromColumn": 6,
-        "ToRow": 7,
-        "ToColumn": 7,
-        "Type": "Move"
-      },
-      {
-        "FromRow": 7,
-        "FromColumn": 1,
-        "ToRow": 7,
-        "ToColumn": 8,
-        "Type": "Move"
-      }
+      "Ne8",
+      "Kf8",
+      "Nxc7"
     ],
-    "Difficulty": 4
+    "CategoryId": 1
   },
   {
     "Id": 5,
-    "Title": "Тактическая комбинация",
-    "Description": "Найди лучший ход, позволяющий получить решающее материальное преимущество.",
-    "StartPosition": [
-      {
-        "Type": "King",
-        "Color": "White",
-        "Row": 1,
-        "Column": 5,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "White",
-        "Row": 4,
-        "Column": 4,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "White",
-        "Row": 1,
-        "Column": 8,
-        "HasMoved": false
-      },
-      {
-        "Type": "King",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 5,
-        "HasMoved": false
-      },
-      {
-        "Type": "Queen",
-        "Color": "Black",
-        "Row": 6,
-        "Column": 6,
-        "HasMoved": false
-      },
-      {
-        "Type": "Rook",
-        "Color": "Black",
-        "Row": 8,
-        "Column": 1,
-        "HasMoved": false
-      }
-    ],
+    "Title": "Связка на диагонали",
+    "Description": "Найди ход, который создаёт связку и ограничивает возможности фигур соперника.",
+    "Fen": "k2r4/1p6/p3p2q/4bpp1/2Q3p1/6P1/PPK2RBr/8 w - - 2 33",
     "Solution": [
-      {
-        "FromRow": 4,
-        "FromColumn": 4,
-        "ToRow": 6,
-        "ToColumn": 6,
-        "Type": "Capture"
-      }
+      "Qxa6",
+      "Kb8",
+      "Qxb7"
     ],
-    "Difficulty": 5
+    "CategoryId": 2
+  },
+  {
+    "Id": 6,
+    "Title": "Тактическая связка ферзя",
+    "Description": "Найди ход, который создаёт связку и ограничивает возможности фигур соперника.",
+    "Fen": "r1b1k2r/pp3ppp/2p1p3/2N3q1/3BPn2/2P2P2/PP1Q2PP/R4RK1 b kq - 6 15",
+    "Solution": [
+      "Nh3",
+      "Kh1",
+      "Qxd2"
+    ],
+    "CategoryId": 2
+  },
+  {
+    "Id": 7,
+    "Title": "Связка и вскрытая угроза",
+    "Description": "Найди ход, который создаёт связку и ограничивает возможности фигур соперника.",
+    "Fen": "3r4/p4R2/1pb2Pp1/n1p1Qqkp/8/P7/1P4PP/6RK w - - 3 33",
+    "Solution": [
+      "Qe3",
+      "Qf4",
+      "h4",
+      "Kf5",
+      "Qh3"
+    ],
+    "CategoryId": 2
+  },
+  {
+    "Id": 8,
+    "Title": "Связка на королевском фланге",
+    "Description": "Найди ход, который создаёт связку и ограничивает возможности фигур соперника.",
+    "Fen": "r6k/q1p2p1p/1b2bPr1/p1ppP2Q/3P2p1/4B3/PP2NRPP/3R2K1 w - - 2 26",
+    "Solution": [
+      "Nf4",
+      "cxd4",
+      "Nxg6",
+      "fxg6",
+      "Qh6"
+    ],
+    "CategoryId": 2
+  },
+  {
+    "Id": 9,
+    "Title": "Двойная угроза по первой линии",
+    "Description": "Найди ход, создающий сразу две угрозы и заставляющий соперника защищаться от обеих.",
+    "Fen": "r3r1k1/p4ppp/2p2n2/1p6/3P1qb1/2NQ2R1/PPB2PP1/R1B3K1 b - - 6 18",
+    "Solution": [
+      "Re1",
+      "Kh2",
+      "Rxc1",
+      "Rxc1",
+      "Qh6",
+      "Kg1",
+      "Qxc1"
+    ],
+    "CategoryId": 3
+  },
+  {
+    "Id": 10,
+    "Title": "Ферзь создаёт две угрозы",
+    "Description": "Найди ход, создающий сразу две угрозы и заставляющий соперника защищаться от обеих.",
+    "Fen": "Q1b2r1k/p2Rp2p/5bp1/q7/5P2/4B3/PPP3PP/2K2B1R b - - 0 17",
+    "Solution": [
+      "Qe1",
+      "Rd1",
+      "Qxe3",
+      "Kb1",
+      "Qb6"
+    ],
+    "CategoryId": 3
+  },
+  {
+    "Id": 11,
+    "Title": "Тактический двойной удар",
+    "Description": "Найди ход, создающий сразу две угрозы и заставляющий соперника защищаться от обеих.",
+    "Fen": "2rr2k1/5ppp/p7/1p1nP3/1B1P1PP1/PK5P/2R5/3R4 b - - 5 30",
+    "Solution": [
+      "Rxc2",
+      "Kxc2",
+      "Ne3",
+      "Kd3",
+      "Nxd1"
+    ],
+    "CategoryId": 3
+  },
+  {
+    "Id": 12,
+    "Title": "Удар по двум слабостям",
+    "Description": "Найди ход, создающий сразу две угрозы и заставляющий соперника защищаться от обеих.",
+    "Fen": "r3kbnr/ppp1qppp/2n5/1B1pP3/5B2/4PQ2/PPP2PPP/RN2K2R b KQkq - 2 7",
+    "Solution": [
+      "Qb4",
+      "Nc3",
+      "Qxb2"
+    ],
+    "CategoryId": 3
+  },
+  {
+    "Id": 13,
+    "Title": "Вскрытая атака ладьи",
+    "Description": "Используй уход одной фигуры, чтобы открыть линию атаки другой фигуры.",
+    "Fen": "8/p5pk/1p3b1p/3r3P/6P1/3nBN2/P4PK1/3R4 b - - 4 30",
+    "Solution": [
+      "Nf4",
+      "Bxf4",
+      "Rxd1"
+    ],
+    "CategoryId": 4
+  },
+  {
+    "Id": 14,
+    "Title": "Вскрытие линии на короля",
+    "Description": "Используй уход одной фигуры, чтобы открыть линию атаки другой фигуры.",
+    "Fen": "r5k1/1p1r1pp1/p3pnp1/2qN4/8/1Q5P/PP3PP1/3RR1K1 w - - 0 25",
+    "Solution": [
+      "Nxf6",
+      "gxf6",
+      "Rxd7"
+    ],
+    "CategoryId": 4
+  },
+  {
+    "Id": 15,
+    "Title": "Вскрытая атака с жертвой",
+    "Description": "Используй уход одной фигуры, чтобы открыть линию атаки другой фигуры.",
+    "Fen": "2r1kbnr/pp4pp/4p3/3pq1N1/8/1P2B3/P3Q1PP/nN3RK1 w k - 0 17",
+    "Solution": [
+      "Rxf8",
+      "Kxf8",
+      "Bc5",
+      "Rxc5",
+      "Qxe5",
+      "Rc1",
+      "Kf2"
+    ],
+    "CategoryId": 4
+  },
+  {
+    "Id": 16,
+    "Title": "Открытая линия и выигрыш материала",
+    "Description": "Используй уход одной фигуры, чтобы открыть линию атаки другой фигуры.",
+    "Fen": "5rk1/5ppp/1p6/1q3P1Q/2pp3P/6R1/6PK/8 w - - 0 31",
+    "Solution": [
+      "Rxg7",
+      "Kxg7",
+      "f6",
+      "Kxf6",
+      "Qxb5"
+    ],
+    "CategoryId": 4
+  },
+  {
+    "Id": 17,
+    "Title": "Отвлечение защитника",
+    "Description": "Найди тактический ход, который отвлекает или заманивает важную фигуру соперника.",
+    "Fen": "2r3k1/2r4p/4p1p1/1p1q1pP1/p2P1P1Q/P6R/4bB2/2R3K1 w - - 6 35",
+    "Solution": [
+      "Qxh7",
+      "Rxh7",
+      "Rxc8",
+      "Kg7",
+      "Rc7"
+    ],
+    "CategoryId": 5
+  },
+  {
+    "Id": 18,
+    "Title": "Жертва ради отвлечения",
+    "Description": "Найди тактический ход, который отвлекает или заманивает важную фигуру соперника.",
+    "Fen": "2kr2r1/1bp4n/1pq1p2p/p1P5/1P3B2/P6P/5RP1/RB3QK1 b - - 4 26",
+    "Solution": [
+      "Rd1",
+      "Qxd1",
+      "Rxg2",
+      "Kf1",
+      "Rg1",
+      "Ke2",
+      "Rxd1"
+    ],
+    "CategoryId": 5
+  },
+  {
+    "Id": 19,
+    "Title": "Заманивание короля",
+    "Description": "Найди тактический ход, который отвлекает или заманивает важную фигуру соперника.",
+    "Fen": "rn1qrk2/ppp3pQ/3p1pP1/3Pp3/2P1P3/8/PP3PP1/R1B1K3 w Q - 3 17",
+    "Solution": [
+      "Qh8",
+      "Ke7",
+      "Qxg7"
+    ],
+    "CategoryId": 5
+  },
+  {
+    "Id": 20,
+    "Title": "Отвлечение ладьи от защиты",
+    "Description": "Найди тактический ход, который отвлекает или заманивает важную фигуру соперника.",
+    "Fen": "3r1r1k/p6p/1p4pP/2p5/2PbBQ2/2q5/P1P1K3/5R2 w - - 1 35",
+    "Solution": [
+      "Qxf8",
+      "Rxf8",
+      "Rxf8"
+    ],
+    "CategoryId": 5
+  },
+  {
+    "Id": 21,
+    "Title": "Матовая комбинация с ферзём",
+    "Description": "Найди точную комбинацию, которая приводит к мату королю соперника.",
+    "Fen": "3r2k1/4nppp/pq3b2/1p2p3/2r2P2/2P1NR2/PP1Q2BP/3R2K1 w - - 0 25",
+    "Solution": [
+      "Qxd8",
+      "Qxd8",
+      "Rxd8"
+    ],
+    "CategoryId": 6
+  },
+  {
+    "Id": 22,
+    "Title": "Мат на последней горизонтали",
+    "Description": "Найди точную комбинацию, которая приводит к мату королю соперника.",
+    "Fen": "5r1k/pp4pp/2p5/6q1/5R2/2P5/P1P2PPP/3rR1K1 w - - 0 28",
+    "Solution": [
+      "Rxf8"
+    ],
+    "CategoryId": 6
+  },
+  {
+    "Id": 23,
+    "Title": "Матовая атака на короля",
+    "Description": "Найди точную комбинацию, которая приводит к мату королю соперника.",
+    "Fen": "r3k2r/ppp2p1p/2n1pp2/7q/2PN2P1/2BP2b1/PP2B1P1/R2Q1RK1 b kq - 0 16",
+    "Solution": [
+      "Qh2"
+    ],
+    "CategoryId": 6
+  },
+  {
+    "Id": 24,
+    "Title": "Ферзь завершает атаку",
+    "Description": "Найди точную комбинацию, которая приводит к мату королю соперника.",
+    "Fen": "2k4r/pp3pp1/4pn2/2np2p1/8/1B1P1Pq1/PPPN3R/R2Q3K b - - 7 20",
+    "Solution": [
+      "Qxh2"
+    ],
+    "CategoryId": 6
+  },
+  {
+    "Id": 25,
+    "Title": "Защитный ход в ладейном окончании",
+    "Description": "Найди лучший защитный ход, который отражает угрозу и сохраняет позицию.",
+    "Fen": "3r1k2/2p1R3/p2p2n1/1p6/1P1P2Q1/7P/5qPK/4R3 b - - 3 42",
+    "Solution": [
+      "Nxe7",
+      "Re4",
+      "Ke8"
+    ],
+    "CategoryId": 7
+  },
+  {
+    "Id": 26,
+    "Title": "Активная защита короля",
+    "Description": "Найди лучший защитный ход, который отражает угрозу и сохраняет позицию.",
+    "Fen": "5k2/R3Rp2/6p1/1p5p/1P1r3K/2n5/7P/8 w - - 8 44",
+    "Solution": [
+      "Kg5",
+      "Ne4",
+      "Kh6"
+    ],
+    "CategoryId": 7
+  },
+  {
+    "Id": 27,
+    "Title": "Защита с разменом",
+    "Description": "Найди лучший защитный ход, который отражает угрозу и сохраняет позицию.",
+    "Fen": "8/6p1/5pPp/4pP1P/kb1pP3/1N1K4/8/8 w - - 1 36",
+    "Solution": [
+      "Nxd4",
+      "exd4",
+      "Kxd4",
+      "Kb3",
+      "Kd5"
+    ],
+    "CategoryId": 7
+  },
+  {
+    "Id": 28,
+    "Title": "Спасительный ход ладьи",
+    "Description": "Найди лучший защитный ход, который отражает угрозу и сохраняет позицию.",
+    "Fen": "1r5r/p3kp2/4p2p/4P3/R4Pp1/6P1/P1P4P/4K2R b K - 2 25",
+    "Solution": [
+      "Rb1",
+      "Kf2",
+      "Rxh1",
+      "Rxa7",
+      "Kf8"
+    ],
+    "CategoryId": 7
+  },
+  {
+    "Id": 29,
+    "Title": "Коневой удар в окончании",
+    "Description": "Найди точный ход в окончании и реализуй позиционное или материальное преимущество.",
+    "Fen": "3r2k1/1B3p1p/6p1/3N4/3p2r1/8/5KP1/3R4 w - - 0 36",
+    "Solution": [
+      "Nf6",
+      "Kg7",
+      "Nxg4"
+    ],
+    "CategoryId": 8
+  },
+  {
+    "Id": 30,
+    "Title": "Король и конь в эндшпиле",
+    "Description": "Найди точный ход в окончании и реализуй позиционное или материальное преимущество.",
+    "Fen": "3k4/ppp2p1r/4p2P/5n2/3PK1N1/2P5/P1P3P1/7R b - - 0 30",
+    "Solution": [
+      "Ng3",
+      "Kf4",
+      "Nxh1"
+    ],
+    "CategoryId": 8
+  },
+  {
+    "Id": 31,
+    "Title": "Промежуточный ход в окончании",
+    "Description": "Найди точный ход в окончании и реализуй позиционное или материальное преимущество.",
+    "Fen": "2rr2k1/p5p1/1p5p/2pq1p1P/8/P4QR1/5PP1/4R1K1 w - - 0 32",
+    "Solution": [
+      "Re8",
+      "Kf7",
+      "Qxd5",
+      "Rxd5",
+      "Rxc8"
+    ],
+    "CategoryId": 8
+  },
+  {
+    "Id": 32,
+    "Title": "Пешечная проходная в эндшпиле",
+    "Description": "Найди точный ход в окончании и реализуй позиционное или материальное преимущество.",
+    "Fen": "8/8/5k1p/6pP/1R4P1/1p2KP2/8/1r6 b - - 0 43",
+    "Solution": [
+      "b2",
+      "Rb6",
+      "Ke5",
+      "f4",
+      "gxf4"
+    ],
+    "CategoryId": 8
   }
 ]

@@ -28,6 +28,7 @@
         public string UsersExercisesProgressFilePath => Path.Combine(DataDirectory, "usersExercisesProgress.json");
         public string UsersFilePath => Path.Combine(DataDirectory, "users.json");
         public string UserTasksProgressFilePath => Path.Combine(DataDirectory, "userTasksProgress.json");
+        public string ChessTaskCategoriesFilePath => Path.Combine(DataDirectory, "chessTaskCategories.json");
 
         private static string ResolveDataDirectory()
         {
