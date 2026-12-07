@@ -113,6 +113,19 @@ namespace CheckmateAcademy.Presentation
             set => SetValue(BoardProperty, value);
         }
 
+        public static readonly DependencyProperty ShowResetButtonProperty =
+            DependencyProperty.Register(
+                nameof(ShowResetButton),
+                typeof(bool),
+                typeof(ChessBoardView),
+                new PropertyMetadata(true, OnShowResetButtonChanged));
+
+        public bool ShowResetButton
+        {
+            get => (bool)GetValue(ShowResetButtonProperty);
+            set => SetValue(ShowResetButtonProperty, value);
+        }
+
         public bool IsFlipped => _isFlipped;
 
         public IReadOnlyList<string> MoveHistory =>
@@ -128,9 +141,31 @@ namespace CheckmateAcademy.Presentation
         {
             InitializeComponent();
 
+            Loaded += (_, _) => UpdateResetButtonVisibility();
+
+            UpdateResetButtonVisibility();
+
             BuildBoard();
 
             Board = new ChessBoard();
+        }
+
+        private static void OnShowResetButtonChanged(
+            DependencyObject dependencyObject,
+            DependencyPropertyChangedEventArgs e)
+        {
+            if (dependencyObject is ChessBoardView view)
+                view.UpdateResetButtonVisibility();
+        }
+
+        private void UpdateResetButtonVisibility()
+        {
+            if (RestartButton is null)
+                return;
+
+            RestartButton.Visibility = ShowResetButton
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
 
         public void FlipBoard()
@@ -342,7 +377,7 @@ namespace CheckmateAcademy.Presentation
         }
 
         public IReadOnlyList<string> FormatUciVariation(
-     IReadOnlyList<string> uciMoves)
+            IReadOnlyList<string> uciMoves)
         {
             if (uciMoves is null || uciMoves.Count == 0)
                 return [];
@@ -681,6 +716,13 @@ namespace CheckmateAcademy.Presentation
 
             if (_selectedPosition.HasValue)
             {
+                if (_selectedPosition.Value == position)
+                {
+                    _selectedPosition = null;
+                    RenderBoard();
+                    return;
+                }
+
                 Piece? selectedPiece = Board.GetPieceAt(_selectedPosition.Value);
 
                 if (selectedPiece is not null &&

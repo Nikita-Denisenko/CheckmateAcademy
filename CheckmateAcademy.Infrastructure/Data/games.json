@@ -347,5 +347,17 @@
     ],
     "Result": "0-1",
     "StartedAt": "2026-12-06T20:18:01.3018623Z"
+  },
+  {
+    "Id": 6,
+    "UserId": 1,
+    "BotId": 5,
+    "PlayerColor": "Black",
+    "InitialFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "Moves": [
+      "e4"
+    ],
+    "Result": "1-0",
+    "StartedAt": "2026-12-07T14:44:46.9600882Z"
   }
 ]

@@ -284,60 +284,57 @@
                                 </TextBlock.Effect>
                             </TextBlock>
 
-                            <Border CornerRadius="20"
-                                    ClipToBounds="True">
+                            <Border CornerRadius="20" ClipToBounds="True">
                                 <Image x:Name="ProfileAvatarImage"
                                        Stretch="UniformToFill"
                                        Visibility="Collapsed"/>
                             </Border>
 
-
                             <Button x:Name="AvatarRemoveButton"
-        Width="36"
-        Height="36"
-        HorizontalAlignment="Left"
-        VerticalAlignment="Bottom"
-        Margin="6,0,0,6"
-        Visibility="Collapsed"
-        Click="AvatarRemoveButton_Click"
-        ToolTip="Удалить фотографию"
-        Background="#172D4B"
-        Foreground="White"
-        BorderBrush="#8CC4FF"
-        BorderThickness="1"
-        Cursor="Hand">
+                                    Width="36"
+                                    Height="36"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Margin="6,0,0,6"
+                                    Visibility="Collapsed"
+                                    Click="AvatarRemoveButton_Click"
+                                    ToolTip="Удалить фотографию"
+                                    Background="#172D4B"
+                                    Foreground="White"
+                                    BorderBrush="#8CC4FF"
+                                    BorderThickness="1"
+                                    Cursor="Hand">
                                 <Button.Template>
                                     <ControlTemplate TargetType="{x:Type Button}">
                                         <Border x:Name="RemoveBorder"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="10">
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="10">
                                             <ContentPresenter HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
+                                                              VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="RemoveBorder"
-                            Property="Background"
-                            Value="#A83245"/>
+                                                        Property="Background"
+                                                        Value="#A83245"/>
                                                 <Setter TargetName="RemoveBorder"
-                            Property="BorderBrush"
-                            Value="#F28B9A"/>
+                                                        Property="BorderBrush"
+                                                        Value="#F28B9A"/>
                                             </Trigger>
                                             <Trigger Property="IsPressed" Value="True">
                                                 <Setter TargetName="RemoveBorder"
-                            Property="Opacity"
-                            Value="0.8"/>
+                                                        Property="Opacity"
+                                                        Value="0.8"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Button.Template>
                                 <TextBlock Text="✕"
-               FontSize="18"
-               FontWeight="Bold"/>
+                                           FontSize="18"
+                                           FontWeight="Bold"/>
                             </Button>
-
 
                             <Button x:Name="AvatarChangeButton"
                                     Width="36" Height="36"
@@ -953,6 +950,48 @@
                     </Grid>
                 </Grid>
             </Grid>
+        </Grid>
+
+        <Grid x:Name="LoadingOverlay"
+              Panel.ZIndex="100"
+              Background="#F2080F1D"
+              Visibility="Visible">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock Text="♛"
+                           FontFamily="Segoe UI Symbol"
+                           FontSize="76"
+                           Foreground="#8CC4FF"
+                           HorizontalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="22"
+                                          ShadowDepth="0"
+                                          Color="#3B82F6"
+                                          Opacity="0.65"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <TextBlock Text="Загружаем твой профиль"
+                           FontSize="21"
+                           FontWeight="SemiBold"
+                           Foreground="#F1F5F9"
+                           HorizontalAlignment="Center"
+                           Margin="0,18,0,0"/>
+
+                <TextBlock Text="Checkmate Academy"
+                           FontSize="14"
+                           Foreground="#8CBDF0"
+                           HorizontalAlignment="Center"
+                           Margin="0,7,0,0"/>
+
+                <ProgressBar Width="220"
+                             Height="4"
+                             IsIndeterminate="True"
+                             Foreground="#60A5FA"
+                             Background="#203A5C"
+                             BorderThickness="0"
+                             Margin="0,25,0,0"/>
+            </StackPanel>
         </Grid>
     </Grid>
 

@@ -21,9 +21,11 @@ namespace CheckmateAcademy.Presentation.ViewModels
         private readonly IDashboardService _dashboardService;
         private readonly ICurrentUserService _currentUserService;
         private readonly IChessTaskCategoryService _chessTaskCategoryService;
+        private readonly IChessTaskService _chessTaskService;
         private readonly IUserService _userService;
         private readonly IChessAnalysisService _chessAnalysisService;
         private readonly IFenConverter _fenConverter;
+        private readonly ISanConverter _sanConverter;
         private readonly IBotService _botService;
         private readonly IGameService _gameService;
         private readonly IStudyService _studyService;
@@ -75,7 +77,9 @@ namespace CheckmateAcademy.Presentation.ViewModels
             IBotService botService,
             IGameService gameService,
             IStudyService studyService,
-            IChessTaskCategoryService chessTaskCategoryService)
+            IChessTaskCategoryService chessTaskCategoryService,
+            IChessTaskService chessTaskService,
+            ISanConverter sanConverter)
         {
             _dashboardService = dashboardService;
             _currentUserService = currentUserService;
@@ -86,6 +90,8 @@ namespace CheckmateAcademy.Presentation.ViewModels
             _gameService = gameService;
             _studyService = studyService;
             _chessTaskCategoryService = chessTaskCategoryService;
+            _chessTaskService = chessTaskService;
+            _sanConverter = sanConverter;
 
             NavigateCommand = new RelayCommand(Navigate);
 
@@ -155,7 +161,8 @@ namespace CheckmateAcademy.Presentation.ViewModels
                     _currentUserService),
 
                 "Courses" => new CoursesView(),
-                "Tasks" => new TaskCategoriesView(_chessTaskCategoryService),
+
+                "Tasks" => CreateTaskCategoriesView(),
 
                 "Bot" => new BotSelectionView(
                     _botService,
@@ -199,6 +206,28 @@ namespace CheckmateAcademy.Presentation.ViewModels
             };
 
             CurrentView = view;
+        }
+
+        private TaskCategoriesView CreateTaskCategoriesView()
+        {
+            var view = new TaskCategoriesView(_chessTaskCategoryService);
+
+            view.CategorySelected += OpenChessTask;
+
+            return view;
+        }
+
+        private void OpenChessTask(int? categoryId)
+        {
+            CurrentView = new ChessTaskView(
+                _chessTaskService,
+                _currentUserService,
+                _fenConverter,
+                _sanConverter,
+                categoryId);
+
+            PageTitle = "Решение задач";
+            PageSubtitle = "Решай шахматные задачи и развивай тактическое мышление";
         }
 
         private void OpenStudy(int studyId)

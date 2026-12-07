@@ -2,29 +2,29 @@
   {
     "UserId": 1,
     "TaskId": 1,
-    "CurrentFen": "8/4k3/1p1p4/rP2p1p1/P2nP1P1/3B4/3K4/R7 b - - 1 35",
-    "Status": "InProgress",
+    "CurrentFen": "8/4k3/1p1p4/rP2p1p1/P3P1P1/2KB4/8/n7 w - - 0 37",
+    "Status": "Completed",
     "AttemptsCount": 1,
-    "CurrentMoveIndex": 0,
-    "CompletedAt": null
+    "CurrentMoveIndex": 3,
+    "CompletedAt": "2026-12-07T15:04:00.6648568Z"
   },
   {
     "UserId": 1,
     "TaskId": 2,
-    "CurrentFen": "8/1p1r1pp1/p3k2p/3n4/4K3/1P5P/P2R2P1/3R4 b - - 5 36",
-    "Status": "InProgress",
+    "CurrentFen": "8/1p1r1pp1/p3k2p/8/8/1P3K1P/P2R2P1/3n4 w - - 0 38",
+    "Status": "Completed",
     "AttemptsCount": 1,
-    "CurrentMoveIndex": 0,
-    "CompletedAt": null
+    "CurrentMoveIndex": 3,
+    "CompletedAt": "2026-12-07T15:04:21.0884047Z"
   },
   {
     "UserId": 1,
     "TaskId": 3,
-    "CurrentFen": "5r1k/7q/pR6/1p1p2Q1/2p4P/P7/1P4P1/7K b - - 2 40",
-    "Status": "InProgress",
+    "CurrentFen": "7k/8/pq6/1p1p2Q1/2p4P/P6K/1P4P1/5r2 w - - 0 43",
+    "Status": "Completed",
     "AttemptsCount": 1,
-    "CurrentMoveIndex": 0,
-    "CompletedAt": null
+    "CurrentMoveIndex": 5,
+    "CompletedAt": "2026-12-07T15:04:53.1124781Z"
   },
   {
     "UserId": 1,

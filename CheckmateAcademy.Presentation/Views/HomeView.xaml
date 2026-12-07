@@ -839,20 +839,44 @@
             </Grid>
         </Grid>
 
-        <Border Background="#E00B1424"
-                Panel.ZIndex="10"
+        <Border Background="#F2080F1D"
+                Panel.ZIndex="100"
                 Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}">
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center">
                 <TextBlock Text="♛"
                            FontFamily="Segoe UI Symbol"
-                           FontSize="46"
-                           Foreground="#60A5FA"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Загружаем твою академию..."
-                           FontSize="18"
-                           Foreground="#E0EDFC"
-                           Margin="0,13,0,0"/>
+                           FontSize="76"
+                           Foreground="#8CC4FF"
+                           HorizontalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="22"
+                                          ShadowDepth="0"
+                                          Color="#3B82F6"
+                                          Opacity="0.65"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <TextBlock Text="Загружаем твою академию"
+                           FontSize="21"
+                           FontWeight="SemiBold"
+                           Foreground="#F1F5F9"
+                           HorizontalAlignment="Center"
+                           Margin="0,18,0,0"/>
+
+                <TextBlock Text="Checkmate Academy"
+                           FontSize="14"
+                           Foreground="#8CBDF0"
+                           HorizontalAlignment="Center"
+                           Margin="0,7,0,0"/>
+
+                <ProgressBar Width="220"
+                             Height="4"
+                             IsIndeterminate="True"
+                             Foreground="#60A5FA"
+                             Background="#203A5C"
+                             BorderThickness="0"
+                             Margin="0,25,0,0"/>
             </StackPanel>
         </Border>
     </Grid>
