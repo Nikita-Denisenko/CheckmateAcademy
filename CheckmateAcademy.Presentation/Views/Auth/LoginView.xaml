@@ -6,6 +6,7 @@
              HorizontalAlignment="Stretch">
 
     <UserControl.Resources>
+
         <Style x:Key="InputFrameStyle" TargetType="Border">
             <Setter Property="Background" Value="#0D1729"/>
             <Setter Property="BorderBrush" Value="#344665"/>
@@ -48,6 +49,7 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Height" Value="58"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -69,15 +71,17 @@
                                     <BeginStoryboard>
                                         <Storyboard>
                                             <ColorAnimation Storyboard.TargetName="ButtonSurface"
-                                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                            Storyboard.TargetProperty="Background.Color"
                                                             To="#3B82F6"
                                                             Duration="0:0:0.18"/>
+
                                             <DoubleAnimation Storyboard.TargetName="ButtonSurface"
-                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
                                                              To="1.015"
                                                              Duration="0:0:0.15"/>
+
                                             <DoubleAnimation Storyboard.TargetName="ButtonSurface"
-                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleY"
                                                              To="1.015"
                                                              Duration="0:0:0.15"/>
                                         </Storyboard>
@@ -88,15 +92,17 @@
                                     <BeginStoryboard>
                                         <Storyboard>
                                             <ColorAnimation Storyboard.TargetName="ButtonSurface"
-                                                            Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
+                                                            Storyboard.TargetProperty="Background.Color"
                                                             To="#2563EB"
                                                             Duration="0:0:0.18"/>
+
                                             <DoubleAnimation Storyboard.TargetName="ButtonSurface"
-                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
                                                              To="1"
                                                              Duration="0:0:0.15"/>
+
                                             <DoubleAnimation Storyboard.TargetName="ButtonSurface"
-                                                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleY"
                                                              To="1"
                                                              Duration="0:0:0.15"/>
                                         </Storyboard>
@@ -128,6 +134,7 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
+
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -152,6 +159,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
     </UserControl.Resources>
 
     <Grid>
@@ -169,6 +177,7 @@
             </Border.Effect>
 
             <StackPanel>
+
                 <Border Background="#192F50"
                         BorderBrush="#294D7C"
                         BorderThickness="1"
@@ -211,7 +220,6 @@
 
                 <Border Style="{StaticResource InputFrameStyle}"
                         Height="60">
-
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="34"/>
@@ -243,7 +251,6 @@
 
                 <Border Style="{StaticResource InputFrameStyle}"
                         Height="60">
-
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="34"/>
@@ -293,6 +300,7 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="5,0,0,0"/>
                 </StackPanel>
+
             </StackPanel>
         </Border>
     </Grid>

@@ -5,8 +5,8 @@
         FontFamily="Segoe UI Variable, Segoe UI"
         Width="1440"
         Height="900"
-        MinWidth="1240"
-        MinHeight="930"
+        MinWidth="900"
+        MinHeight="650"
         WindowStartupLocation="CenterScreen"
         Background="#080F1D"
         ResizeMode="CanResize"
@@ -174,7 +174,8 @@
                     Padding="42,16">
 
                 <StackPanel Orientation="Horizontal">
-                    <Border Width="58"
+                    <Border x:Name="HeaderLogo"
+                            Width="58"
                             Height="58"
                             CornerRadius="16"
                             Background="#172D50"
@@ -191,12 +192,14 @@
 
                     <StackPanel VerticalAlignment="Center"
                                 Margin="17,0,0,0">
-                        <TextBlock Text="CHECKMATE"
+                        <TextBlock x:Name="BrandTitle"
+                                   Text="CHECKMATE"
                                    FontSize="23"
                                    FontWeight="Bold"
                                    Foreground="#F8FAFC"/>
 
-                        <TextBlock Text="A C A D E M Y"
+                        <TextBlock x:Name="BrandSubtitle"
+                                   Text="A C A D E M Y"
                                    FontSize="11"
                                    FontWeight="Bold"
                                    Foreground="#60A5FA"
@@ -323,201 +326,214 @@
                           Margin="0,0,40,0"
                           VerticalAlignment="Center">
 
-                        <StackPanel>
+                        <Viewbox Stretch="Uniform"
+                                 StretchDirection="DownOnly"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
 
-                            <Border Background="#172F52"
-                                    BorderBrush="#35649D"
-                                    BorderThickness="1"
-                                    CornerRadius="22"
-                                    Padding="19,13"
-                                    HorizontalAlignment="Left"
-                                    Margin="0,0,0,23">
+                            <Grid Width="600">
+                                <StackPanel>
+                                    <Border x:Name="IntroBadge"
+                                            Background="#172F52"
+                                            BorderBrush="#35649D"
+                                            BorderThickness="1"
+                                            CornerRadius="22"
+                                            Padding="19,13"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,0,0,23">
 
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="10"
-                                             Height="10"
-                                             Fill="#60A5FA"
-                                             Margin="0,0,12,0"
-                                             VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="10"
+                                                     Height="10"
+                                                     Fill="#60A5FA"
+                                                     Margin="0,0,12,0"
+                                                     VerticalAlignment="Center"/>
 
-                                    <TextBlock Text="ТВОЯ ШАХМАТНАЯ ПЛАТФОРМА"
-                                               FontSize="14"
+                                            <TextBlock Text="ТВОЯ ШАХМАТНАЯ ПЛАТФОРМА"
+                                                       FontSize="14"
+                                                       FontWeight="Bold"
+                                                       Foreground="#DBEAFE"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock x:Name="IntroHeadline"
+                                               FontSize="50"
                                                FontWeight="Bold"
-                                               Foreground="#DBEAFE"/>
+                                               Foreground="#F8FAFC"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Left"
+                                               HorizontalAlignment="Left"
+                                               LineHeight="58">
+
+                                        <Run Text="Твой следующий"/>
+                                        <LineBreak/>
+                                        <Run Text="ход "
+                                             Foreground="#60A5FA"/>
+                                        <Run Text="начинается"/>
+                                        <LineBreak/>
+                                        <Run Text="прямо здесь!"
+                                             Foreground="#60A5FA"/>
+                                    </TextBlock>
+
+                                    <Border x:Name="IntroAccent"
+                                            Width="315"
+                                            Height="4"
+                                            Background="#3B82F6"
+                                            CornerRadius="2"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,17,0,16">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#3B82F6"
+                                                              BlurRadius="12"
+                                                              ShadowDepth="0"
+                                                              Opacity="0.45"/>
+                                        </Border.Effect>
+                                    </Border>
+
+                                    <TextBlock x:Name="IntroDescription"
+                                               Text="Твой путь к шахматному мастерству начинается с одного хода."
+                                               FontSize="17"
+                                               Foreground="#A8B9D2"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Left"
+                                               HorizontalAlignment="Left"
+                                               MaxWidth="510"
+                                               LineHeight="25"
+                                               Margin="0,0,0,17"/>
+
+                                    <TextBlock x:Name="IntroSlogan"
+                                               Text="ИГРАЙ. РЕШАЙ ЗАДАЧИ. РАЗВИВАЙСЯ."
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="#60A5FA"
+                                               Margin="0,0,0,23"/>
+
+                                    <StackPanel x:Name="FeatureCardsPanel">
+                                        <Border Style="{StaticResource FeatureCardStyle}"
+                                                MouseEnter="FeatureCard_MouseEnter"
+                                                MouseLeave="FeatureCard_MouseLeave">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="48"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Width="40"
+                                                        Height="40"
+                                                        CornerRadius="11"
+                                                        Background="#1D3B66"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="♙"
+                                                               FontFamily="Segoe UI Symbol"
+                                                               FontSize="25"
+                                                               Foreground="#60A5FA"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Margin="13,0,0,0">
+                                                    <TextBlock Text="Обучающие курсы"
+                                                               FontSize="16"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#E2EAF7"
+                                                               TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Осваивай шахматную теорию шаг за шагом"
+                                                               FontSize="13"
+                                                               Foreground="#9AACC6"
+                                                               Margin="0,5,0,0"
+                                                               TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Style="{StaticResource FeatureCardStyle}"
+                                                MouseEnter="FeatureCard_MouseEnter"
+                                                MouseLeave="FeatureCard_MouseLeave">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="48"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Width="40"
+                                                        Height="40"
+                                                        CornerRadius="11"
+                                                        Background="#1D3B66"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="♟"
+                                                               FontFamily="Segoe UI Symbol"
+                                                               FontSize="25"
+                                                               Foreground="#60A5FA"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Margin="13,0,0,0">
+                                                    <TextBlock Text="Шахматные задачи"
+                                                               FontSize="16"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#E2EAF7"
+                                                               TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Развивай тактику и проверяй свои навыки"
+                                                               FontSize="13"
+                                                               Foreground="#9AACC6"
+                                                               Margin="0,5,0,0"
+                                                               TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Style="{StaticResource FeatureCardStyle}"
+                                                Margin="0"
+                                                MouseEnter="FeatureCard_MouseEnter"
+                                                MouseLeave="FeatureCard_MouseLeave">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="48"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Width="40"
+                                                        Height="40"
+                                                        CornerRadius="11"
+                                                        Background="#1D3B66"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="♛"
+                                                               FontFamily="Segoe UI Symbol"
+                                                               FontSize="25"
+                                                               Foreground="#60A5FA"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Margin="13,0,0,0">
+                                                    <TextBlock Text="Твой прогресс"
+                                                               FontSize="16"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="#E2EAF7"
+                                                               TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Отслеживай результаты и становись сильнее"
+                                                               FontSize="13"
+                                                               Foreground="#9AACC6"
+                                                               Margin="0,5,0,0"
+                                                               TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
                                 </StackPanel>
-                            </Border>
-
-                            <TextBlock FontSize="50"
-                                       FontWeight="Bold"
-                                       Foreground="#F8FAFC"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Left"
-                                       HorizontalAlignment="Left"
-                                       LineHeight="58">
-
-                                <Run Text="Твой следующий"/>
-                                <LineBreak/>
-                                <Run Text="ход "
-                                     Foreground="#60A5FA"/>
-                                <Run Text="начинается"/>
-                                <LineBreak/>
-                                <Run Text="прямо здесь!"
-                                     Foreground="#60A5FA"/>
-                            </TextBlock>
-
-                            <Border Width="315"
-                                    Height="4"
-                                    Background="#3B82F6"
-                                    CornerRadius="2"
-                                    HorizontalAlignment="Left"
-                                    Margin="0,17,0,16">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#3B82F6"
-                                                      BlurRadius="12"
-                                                      ShadowDepth="0"
-                                                      Opacity="0.45"/>
-                                </Border.Effect>
-                            </Border>
-
-                            <TextBlock Text="Твой путь к шахматному мастерству начинается с одного хода."
-                                       FontSize="17"
-                                       Foreground="#A8B9D2"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Left"
-                                       HorizontalAlignment="Left"
-                                       MaxWidth="510"
-                                       LineHeight="25"
-                                       Margin="0,0,0,17"/>
-
-                            <TextBlock Text="ИГРАЙ. РЕШАЙ ЗАДАЧИ. РАЗВИВАЙСЯ."
-                                       FontSize="13"
-                                       FontWeight="Bold"
-                                       Foreground="#60A5FA"
-                                       Margin="0,0,0,23"/>
-
-                            <StackPanel>
-                                <Border Style="{StaticResource FeatureCardStyle}"
-                                        MouseEnter="FeatureCard_MouseEnter"
-                                        MouseLeave="FeatureCard_MouseLeave">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="48"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <Border Width="40"
-                                                Height="40"
-                                                CornerRadius="11"
-                                                Background="#1D3B66"
-                                                VerticalAlignment="Center">
-                                            <TextBlock Text="♙"
-                                                       FontFamily="Segoe UI Symbol"
-                                                       FontSize="25"
-                                                       Foreground="#60A5FA"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"/>
-                                        </Border>
-
-                                        <StackPanel Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Margin="13,0,0,0">
-                                            <TextBlock Text="Обучающие курсы"
-                                                       FontSize="16"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="#E2EAF7"
-                                                       TextWrapping="Wrap"/>
-                                            <TextBlock Text="Осваивай шахматную теорию шаг за шагом"
-                                                       FontSize="13"
-                                                       Foreground="#9AACC6"
-                                                       Margin="0,5,0,0"
-                                                       TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Border Style="{StaticResource FeatureCardStyle}"
-                                        MouseEnter="FeatureCard_MouseEnter"
-                                        MouseLeave="FeatureCard_MouseLeave">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="48"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <Border Width="40"
-                                                Height="40"
-                                                CornerRadius="11"
-                                                Background="#1D3B66"
-                                                VerticalAlignment="Center">
-                                            <TextBlock Text="♟"
-                                                       FontFamily="Segoe UI Symbol"
-                                                       FontSize="25"
-                                                       Foreground="#60A5FA"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"/>
-                                        </Border>
-
-                                        <StackPanel Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Margin="13,0,0,0">
-                                            <TextBlock Text="Шахматные задачи"
-                                                       FontSize="16"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="#E2EAF7"
-                                                       TextWrapping="Wrap"/>
-                                            <TextBlock Text="Развивай тактику и проверяй свои навыки"
-                                                       FontSize="13"
-                                                       Foreground="#9AACC6"
-                                                       Margin="0,5,0,0"
-                                                       TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-
-                                <Border Style="{StaticResource FeatureCardStyle}"
-                                        Margin="0"
-                                        MouseEnter="FeatureCard_MouseEnter"
-                                        MouseLeave="FeatureCard_MouseLeave">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="48"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <Border Width="40"
-                                                Height="40"
-                                                CornerRadius="11"
-                                                Background="#1D3B66"
-                                                VerticalAlignment="Center">
-                                            <TextBlock Text="♛"
-                                                       FontFamily="Segoe UI Symbol"
-                                                       FontSize="25"
-                                                       Foreground="#60A5FA"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"/>
-                                        </Border>
-
-                                        <StackPanel Grid.Column="1"
-                                                    VerticalAlignment="Center"
-                                                    Margin="13,0,0,0">
-                                            <TextBlock Text="Твой прогресс"
-                                                       FontSize="16"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="#E2EAF7"
-                                                       TextWrapping="Wrap"/>
-                                            <TextBlock Text="Отслеживай результаты и становись сильнее"
-                                                       FontSize="13"
-                                                       Foreground="#9AACC6"
-                                                       Margin="0,5,0,0"
-                                                       TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </StackPanel>
-                        </StackPanel>
+                            </Grid>
+                        </Viewbox>
                     </Grid>
 
-                    <Grid Grid.Column="1"
+                    <Grid x:Name="LoginPanel"
+                          Grid.Column="1"
                           HorizontalAlignment="Stretch"
                           VerticalAlignment="Center">
 
@@ -528,7 +544,8 @@
                 </Grid>
             </Grid>
 
-            <Border Grid.Row="2"
+            <Border x:Name="FooterPanel"
+                    Grid.Row="2"
                     BorderBrush="#1E2D45"
                     BorderThickness="0,1,0,0"
                     Padding="20,10">

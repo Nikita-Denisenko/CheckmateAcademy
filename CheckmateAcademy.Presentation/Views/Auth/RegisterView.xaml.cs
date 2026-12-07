@@ -18,6 +18,7 @@ namespace CheckmateAcademy.Presentation.Views.Auth
 
         private readonly IAuthService _authService;
         private bool _isUpdatingBirthDate;
+        private int _responsiveMode = -1;
 
         public event Action? AuthenticationSucceeded;
         public event Action? LoginRequested;
@@ -26,6 +27,67 @@ namespace CheckmateAcademy.Presentation.Views.Auth
         {
             InitializeComponent();
             _authService = authService;
+            Loaded += (_, _) => ApplyResponsiveLayout();
+        }
+
+        private void RegisterView_SizeChanged(
+            object sender,
+            SizeChangedEventArgs e)
+        {
+            ApplyResponsiveLayout();
+        }
+
+        private void ApplyResponsiveLayout()
+        {
+            if (!IsLoaded || ActualWidth <= 0)
+                return;
+
+            var mode = ActualWidth < 440 ? 2 :
+                       ActualWidth < 600 ? 1 : 0;
+
+            RegisterCard.MaxWidth = 540;
+            RegisterCard.Width = Math.Min(540, Math.Max(1, ActualWidth - 32));
+            RegisterCard.Height = double.NaN;
+
+            if (_responsiveMode == mode)
+                return;
+
+            _responsiveMode = mode;
+
+            RegisterCard.Padding = mode switch
+            {
+                2 => new Thickness(22),
+                1 => new Thickness(27),
+                _ => new Thickness(30)
+            };
+
+            RegisterCard.CornerRadius = new CornerRadius(mode == 2 ? 19 : 23);
+
+            RegisterTitle.FontSize = mode switch
+            {
+                2 => 25,
+                1 => 26,
+                _ => 27
+            };
+
+            RegisterSubtitle.FontSize = mode == 2 ? 11 : 12;
+
+            var inputHeight = mode switch
+            {
+                2 => 45,
+                1 => 47,
+                _ => 48
+            };
+
+            NameFrame.Height = inputHeight;
+            SurnameFrame.Height = inputHeight;
+            BirthDateFrame.Height = inputHeight;
+            EmailFrame.Height = inputHeight;
+            PasswordFrame.Height = inputHeight;
+            ConfirmPasswordFrame.Height = inputHeight;
+
+            RegisterButton.Height = inputHeight;
+            RegisterButton.FontSize = mode == 2 ? 13 : 14;
         }
 
         private async void RegisterButton_Click(
@@ -163,7 +225,6 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             }
 
             e.Handled = true;
-
             InsertBirthDateDigits(e.Text);
         }
 
@@ -247,7 +308,8 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             {
                 currentDigits = currentDigits.Remove(
                     selectionStart,
-                    Math.Min(selectionEnd - selectionStart,
+                    Math.Min(
+                        selectionEnd - selectionStart,
                         currentDigits.Length - selectionStart));
 
                 caret = selectionStart;
@@ -284,7 +346,8 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             {
                 currentDigits = currentDigits.Remove(
                     selectionStart,
-                    Math.Min(selectionLength,
+                    Math.Min(
+                        selectionLength,
                         currentDigits.Length - selectionStart));
             }
             else if (caret > 0)
@@ -314,7 +377,8 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             {
                 currentDigits = currentDigits.Remove(
                     selectionStart,
-                    Math.Min(selectionLength,
+                    Math.Min(
+                        selectionLength,
                         currentDigits.Length - selectionStart));
 
                 caret = selectionStart;

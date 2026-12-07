@@ -535,20 +535,531 @@
                                                           "Notation": "Qxe7",
                                                           "Comment": null
                                                         },
+                                                        "NextMoves": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "Id": 2,
+        "Title": "Второй вариант",
+        "Order": 2,
+        "InitialPosition": {
+          "Setup": {
+            "Pieces": [
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 1,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 1,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 2,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 2,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 3,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 3,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 4,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 4,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 5,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 5,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 6,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 6,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 7,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 7,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "Black",
+                "Row": 2,
+                "Column": 8,
+                "HasMoved": false
+              },
+              {
+                "Type": "Pawn",
+                "Color": "White",
+                "Row": 7,
+                "Column": 8,
+                "HasMoved": false
+              },
+              {
+                "Type": "Rook",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 1,
+                "HasMoved": false
+              },
+              {
+                "Type": "Rook",
+                "Color": "White",
+                "Row": 8,
+                "Column": 1,
+                "HasMoved": false
+              },
+              {
+                "Type": "Knight",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 2,
+                "HasMoved": false
+              },
+              {
+                "Type": "Knight",
+                "Color": "White",
+                "Row": 8,
+                "Column": 2,
+                "HasMoved": false
+              },
+              {
+                "Type": "Bishop",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 3,
+                "HasMoved": false
+              },
+              {
+                "Type": "Bishop",
+                "Color": "White",
+                "Row": 8,
+                "Column": 3,
+                "HasMoved": false
+              },
+              {
+                "Type": "Queen",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 4,
+                "HasMoved": false
+              },
+              {
+                "Type": "Queen",
+                "Color": "White",
+                "Row": 8,
+                "Column": 4,
+                "HasMoved": false
+              },
+              {
+                "Type": "King",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 5,
+                "HasMoved": false
+              },
+              {
+                "Type": "King",
+                "Color": "White",
+                "Row": 8,
+                "Column": 5,
+                "HasMoved": false
+              },
+              {
+                "Type": "Bishop",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 6,
+                "HasMoved": false
+              },
+              {
+                "Type": "Bishop",
+                "Color": "White",
+                "Row": 8,
+                "Column": 6,
+                "HasMoved": false
+              },
+              {
+                "Type": "Knight",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 7,
+                "HasMoved": false
+              },
+              {
+                "Type": "Knight",
+                "Color": "White",
+                "Row": 8,
+                "Column": 7,
+                "HasMoved": false
+              },
+              {
+                "Type": "Rook",
+                "Color": "Black",
+                "Row": 1,
+                "Column": 8,
+                "HasMoved": false
+              },
+              {
+                "Type": "Rook",
+                "Color": "White",
+                "Row": 8,
+                "Column": 8,
+                "HasMoved": false
+              }
+            ]
+          },
+          "SideToMove": "White",
+          "CastlingAvailability": "KQkq",
+          "EnPassantRow": null,
+          "EnPassantColumn": null,
+          "HalfmoveClock": 0,
+          "FullmoveNumber": 1
+        },
+        "Moves": [
+          {
+            "Id": 1,
+            "Move": {
+              "FromRow": 7,
+              "FromColumn": 5,
+              "ToRow": 5,
+              "ToColumn": 5,
+              "Type": "Normal",
+              "Promotion": null,
+              "Notation": "e4",
+              "Comment": null
+            },
+            "NextMoves": [
+              {
+                "Id": 2,
+                "Move": {
+                  "FromRow": 2,
+                  "FromColumn": 5,
+                  "ToRow": 3,
+                  "ToColumn": 5,
+                  "Type": "Normal",
+                  "Promotion": null,
+                  "Notation": "e6",
+                  "Comment": null
+                },
+                "NextMoves": [
+                  {
+                    "Id": 3,
+                    "Move": {
+                      "FromRow": 7,
+                      "FromColumn": 4,
+                      "ToRow": 5,
+                      "ToColumn": 4,
+                      "Type": "Normal",
+                      "Promotion": null,
+                      "Notation": "d4",
+                      "Comment": null
+                    },
+                    "NextMoves": [
+                      {
+                        "Id": 4,
+                        "Move": {
+                          "FromRow": 2,
+                          "FromColumn": 4,
+                          "ToRow": 4,
+                          "ToColumn": 4,
+                          "Type": "Normal",
+                          "Promotion": null,
+                          "Notation": "d5",
+                          "Comment": null
+                        },
+                        "NextMoves": [
+                          {
+                            "Id": 5,
+                            "Move": {
+                              "FromRow": 5,
+                              "FromColumn": 5,
+                              "ToRow": 4,
+                              "ToColumn": 5,
+                              "Type": "Normal",
+                              "Promotion": null,
+                              "Notation": "e5",
+                              "Comment": null
+                            },
+                            "NextMoves": [
+                              {
+                                "Id": 6,
+                                "Move": {
+                                  "FromRow": 2,
+                                  "FromColumn": 3,
+                                  "ToRow": 4,
+                                  "ToColumn": 3,
+                                  "Type": "Normal",
+                                  "Promotion": null,
+                                  "Notation": "c5",
+                                  "Comment": null
+                                },
+                                "NextMoves": [
+                                  {
+                                    "Id": 7,
+                                    "Move": {
+                                      "FromRow": 7,
+                                      "FromColumn": 3,
+                                      "ToRow": 6,
+                                      "ToColumn": 3,
+                                      "Type": "Normal",
+                                      "Promotion": null,
+                                      "Notation": "c3",
+                                      "Comment": null
+                                    },
+                                    "NextMoves": [
+                                      {
+                                        "Id": 8,
+                                        "Move": {
+                                          "FromRow": 1,
+                                          "FromColumn": 2,
+                                          "ToRow": 3,
+                                          "ToColumn": 3,
+                                          "Type": "Normal",
+                                          "Promotion": null,
+                                          "Notation": "Nc6",
+                                          "Comment": null
+                                        },
+                                        "NextMoves": [
+                                          {
+                                            "Id": 9,
+                                            "Move": {
+                                              "FromRow": 8,
+                                              "FromColumn": 7,
+                                              "ToRow": 6,
+                                              "ToColumn": 6,
+                                              "Type": "Normal",
+                                              "Promotion": null,
+                                              "Notation": "Nf3",
+                                              "Comment": null
+                                            },
+                                            "NextMoves": [
+                                              {
+                                                "Id": 10,
+                                                "Move": {
+                                                  "FromRow": 1,
+                                                  "FromColumn": 4,
+                                                  "ToRow": 3,
+                                                  "ToColumn": 2,
+                                                  "Type": "Normal",
+                                                  "Promotion": null,
+                                                  "Notation": "Qb6",
+                                                  "Comment": null
+                                                },
+                                                "NextMoves": [
+                                                  {
+                                                    "Id": 11,
+                                                    "Move": {
+                                                      "FromRow": 7,
+                                                      "FromColumn": 1,
+                                                      "ToRow": 6,
+                                                      "ToColumn": 1,
+                                                      "Type": "Normal",
+                                                      "Promotion": null,
+                                                      "Notation": "a3",
+                                                      "Comment": null
+                                                    },
+                                                    "NextMoves": [
+                                                      {
+                                                        "Id": 12,
+                                                        "Move": {
+                                                          "FromRow": 1,
+                                                          "FromColumn": 3,
+                                                          "ToRow": 2,
+                                                          "ToColumn": 4,
+                                                          "Type": "Normal",
+                                                          "Promotion": null,
+                                                          "Notation": "Bd7",
+                                                          "Comment": null
+                                                        },
                                                         "NextMoves": [
                                                           {
-                                                            "Id": 22,
+                                                            "Id": 13,
                                                             "Move": {
                                                               "FromRow": 7,
-                                                              "FromColumn": 6,
+                                                              "FromColumn": 2,
                                                               "ToRow": 5,
-                                                              "ToColumn": 6,
+                                                              "ToColumn": 2,
                                                               "Type": "Normal",
                                                               "Promotion": null,
-                                                              "Notation": "f4",
+                                                              "Notation": "b4",
                                                               "Comment": null
                                                             },
-                                                            "NextMoves": []
+                                                            "NextMoves": [
+                                                              {
+                                                                "Id": 14,
+                                                                "Move": {
+                                                                  "FromRow": 4,
+                                                                  "FromColumn": 3,
+                                                                  "ToRow": 5,
+                                                                  "ToColumn": 3,
+                                                                  "Type": "Normal",
+                                                                  "Promotion": null,
+                                                                  "Notation": "c4",
+                                                                  "Comment": null
+                                                                },
+                                                                "NextMoves": []
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "Id": 15,
+                                                    "Move": {
+                                                      "FromRow": 8,
+                                                      "FromColumn": 6,
+                                                      "ToRow": 7,
+                                                      "ToColumn": 5,
+                                                      "Type": "Normal",
+                                                      "Promotion": null,
+                                                      "Notation": "Be2",
+                                                      "Comment": null
+                                                    },
+                                                    "NextMoves": [
+                                                      {
+                                                        "Id": 16,
+                                                        "Move": {
+                                                          "FromRow": 1,
+                                                          "FromColumn": 7,
+                                                          "ToRow": 2,
+                                                          "ToColumn": 5,
+                                                          "Type": "Normal",
+                                                          "Promotion": null,
+                                                          "Notation": "Nge7",
+                                                          "Comment": null
+                                                        },
+                                                        "NextMoves": [
+                                                          {
+                                                            "Id": 17,
+                                                            "Move": {
+                                                              "FromRow": 8,
+                                                              "FromColumn": 2,
+                                                              "ToRow": 6,
+                                                              "ToColumn": 1,
+                                                              "Type": "Normal",
+                                                              "Promotion": null,
+                                                              "Notation": "Na3",
+                                                              "Comment": null
+                                                            },
+                                                            "NextMoves": [
+                                                              {
+                                                                "Id": 18,
+                                                                "Move": {
+                                                                  "FromRow": 2,
+                                                                  "FromColumn": 5,
+                                                                  "ToRow": 4,
+                                                                  "ToColumn": 6,
+                                                                  "Type": "Normal",
+                                                                  "Promotion": null,
+                                                                  "Notation": "Nf5",
+                                                                  "Comment": null
+                                                                },
+                                                                "NextMoves": [
+                                                                  {
+                                                                    "Id": 19,
+                                                                    "Move": {
+                                                                      "FromRow": 6,
+                                                                      "FromColumn": 1,
+                                                                      "ToRow": 7,
+                                                                      "ToColumn": 3,
+                                                                      "Type": "Normal",
+                                                                      "Promotion": null,
+                                                                      "Notation": "Nc2",
+                                                                      "Comment": null
+                                                                    },
+                                                                    "NextMoves": []
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
                                                           }
                                                         ]
                                                       }

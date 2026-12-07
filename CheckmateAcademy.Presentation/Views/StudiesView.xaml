@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True">
+             SnapsToDevicePixels="True"
+             SizeChanged="StudiesView_SizeChanged">
 
     <UserControl.Resources>
         <Style x:Key="PrimaryActionButton" TargetType="Button">
@@ -261,34 +262,45 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="30,25,30,25">
+    <Grid x:Name="RootGrid" Margin="30,25,30,25">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,25">
+        <Grid x:Name="HeaderGrid"
+              Grid.Row="0"
+              Margin="0,0,0,25">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Твои шахматные студии"
+            <StackPanel x:Name="HeaderTextStack"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="HeaderTitle"
+                           Text="Твои шахматные студии"
                            FontSize="23"
                            FontWeight="Bold"
                            Foreground="#F8FAFC"/>
 
-                <TextBlock Text="Создавай разборы, сохраняй позиции и изучай шахматные варианты."
+                <TextBlock x:Name="HeaderDescription"
+                           Text="Создавай разборы, сохраняй позиции и изучай шахматные варианты."
                            FontSize="13"
                            Foreground="#A8B9D2"
-                           Margin="0,7,0,0"/>
+                           Margin="0,7,0,0"
+                           TextWrapping="Wrap"/>
             </StackPanel>
 
-            <StackPanel Grid.Column="1"
+            <StackPanel x:Name="HeaderActions"
+                        Grid.Row="0"
+                        Grid.Column="1"
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
-                <Border Background="#142943"
+                <Border x:Name="StudyCountBorder"
+                        Background="#142943"
                         BorderBrush="#315B89"
                         BorderThickness="1"
                         CornerRadius="10"
@@ -308,7 +320,8 @@
                     </StackPanel>
                 </Border>
 
-                <Button Content="＋  Добавить студию"
+                <Button x:Name="CreateStudyButton"
+                        Content="＋  Добавить студию"
                         Style="{StaticResource PrimaryActionButton}"
                         Click="CreateStudy_Click"
                         Padding="17,12"/>
@@ -336,16 +349,16 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Width="320"
-                                MinHeight="225"
+                        <Border x:Name="StudyCard"
+                                Width="320"
+                                MinHeight="370"
                                 CornerRadius="16"
                                 BorderThickness="1"
                                 Padding="18"
                                 Margin="0,0,17,17"
                                 Style="{StaticResource StudyCardStyle}">
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0"
-                                                     EndPoint="1,1">
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                     <GradientStop Color="#1C3B65" Offset="0"/>
                                     <GradientStop Color="#172F50" Offset="0.55"/>
                                     <GradientStop Color="#14243B" Offset="1"/>
@@ -366,59 +379,55 @@
                                 <StackPanel Grid.Row="0"
                                             IsHitTestVisible="False">
                                     <Grid>
-                                        <Border Width="46"
-                                                Height="46"
-                                                CornerRadius="12"
-                                                HorizontalAlignment="Left"
+                                        <Border x:Name="StudyImageFrame"
+                                                Height="160"
+                                                CornerRadius="11"
+                                                ClipToBounds="True"
                                                 BorderBrush="#4775A8"
                                                 BorderThickness="1">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0"
-                                                                     EndPoint="1,1">
-                                                    <GradientStop Color="#315F96" Offset="0"/>
-                                                    <GradientStop Color="#1C3B65" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                            <TextBlock Text="♛"
-                                                       FontFamily="Segoe UI Symbol"
-                                                       FontSize="29"
-                                                       Foreground="#B8D9FF"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"/>
+                                            <Image x:Name="StudyImage"
+                                                   Source="/Assets/Studies/Study.png"
+                                                   Stretch="UniformToFill"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
 
-                                        <Border HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
+                                        <Border x:Name="ChapterBadge"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
                                                 Background="#19395B"
-                                                BorderBrush="#355D87"
+                                                BorderBrush="#5B85B4"
                                                 BorderThickness="1"
                                                 CornerRadius="7"
-                                                Padding="9,5">
+                                                Padding="9,5"
+                                                Margin="9">
                                             <TextBlock Text="{Binding ChaptersCount, StringFormat=Глав: {0}}"
-                                                       Foreground="#AFCFF3"
+                                                       Foreground="#EAF4FF"
                                                        FontSize="11"
                                                        FontWeight="SemiBold"/>
                                         </Border>
                                     </Grid>
 
-                                    <TextBlock Text="{Binding Name}"
+                                    <TextBlock x:Name="CardTitle"
+                                               Text="{Binding Name}"
                                                FontSize="17"
                                                FontWeight="Bold"
                                                Foreground="#F8FAFC"
                                                TextWrapping="Wrap"
                                                MaxHeight="44"
-                                               Margin="0,15,0,0"/>
+                                               Margin="0,13,0,0"/>
 
-                                    <TextBlock Text="{Binding Description, TargetNullValue=Нет описания}"
+                                    <TextBlock x:Name="CardDescription"
+                                               Text="{Binding Description, TargetNullValue=Нет описания}"
                                                FontSize="12"
                                                Foreground="#B0C3DC"
                                                TextWrapping="Wrap"
                                                MaxHeight="42"
-                                               Margin="0,7,0,0"/>
+                                               Margin="0,6,0,0"/>
                                 </StackPanel>
 
-                                <Grid Grid.Row="1"
-                                      Margin="0,17,0,0">
+                                <Grid x:Name="CardFooter"
+                                      Grid.Row="1"
+                                      Margin="0,16,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -428,7 +437,8 @@
                                                 Orientation="Horizontal"
                                                 VerticalAlignment="Center"
                                                 IsHitTestVisible="False">
-                                        <TextBlock Text="Открыть студию"
+                                        <TextBlock x:Name="OpenLabel"
+                                                   Text="Открыть студию"
                                                    FontSize="12"
                                                    FontWeight="SemiBold"
                                                    Foreground="#8CC4FF"/>
@@ -438,16 +448,19 @@
                                                    Foreground="#8CC4FF"/>
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1"
+                                    <StackPanel x:Name="CardActions"
+                                                Grid.Column="1"
                                                 Orientation="Horizontal"
                                                 VerticalAlignment="Center">
-                                        <Button Content="Изменить"
+                                        <Button x:Name="EditButton"
+                                                Content="Изменить"
                                                 Tag="{Binding}"
                                                 Style="{StaticResource SecondaryActionButton}"
                                                 Margin="0,0,7,0"
                                                 Click="EditStudy_Click"/>
 
-                                        <Button Content="✕"
+                                        <Button x:Name="DeleteButton"
+                                                Content="✕"
                                                 Tag="{Binding}"
                                                 Style="{StaticResource DeleteActionButton}"
                                                 Padding="10,8"

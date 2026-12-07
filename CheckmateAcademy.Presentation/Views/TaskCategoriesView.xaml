@@ -14,6 +14,7 @@
 
         <Style x:Key="CategoryCardStyle" TargetType="Button">
             <Setter Property="Width" Value="440"/>
+            <Setter Property="MinWidth" Value="240"/>
             <Setter Property="Height" Value="225"/>
             <Setter Property="Background" Value="{StaticResource CardBackground}"/>
             <Setter Property="BorderBrush" Value="#365982"/>
@@ -223,12 +224,14 @@
                 <TextBlock Text="Шахматные задачи"
                            FontSize="28"
                            FontWeight="Bold"
-                           Foreground="#F8FAFC"/>
+                           Foreground="#F8FAFC"
+                           TextWrapping="Wrap"/>
 
                 <TextBlock Text="Выбери направление и совершенствуй своё тактическое мышление"
                            FontSize="15"
                            Foreground="#B4C7E0"
-                           Margin="0,6,0,0"/>
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"/>
             </StackPanel>
 
             <Border Grid.Column="1"
@@ -267,7 +270,9 @@
                       CanContentScroll="False"
                       Padding="14,25,14,14">
 
-            <ItemsControl ItemsSource="{Binding Categories}"
+            <ItemsControl x:Name="CategoryCards"
+                          ItemsSource="{Binding Categories}"
+                          HorizontalAlignment="Stretch"
                           Opacity="0">
 
                 <ItemsControl.RenderTransform>

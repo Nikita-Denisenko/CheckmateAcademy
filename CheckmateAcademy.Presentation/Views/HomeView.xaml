@@ -195,11 +195,11 @@
             <TranslateTransform x:Name="PageTransform" Y="12"/>
         </Grid.RenderTransform>
 
-        <Grid Margin="27,16,27,16">
+        <Grid x:Name="PageContentGrid" Margin="27,16,27,16">
             <Grid.RowDefinitions>
-                <RowDefinition Height="54"/>
-                <RowDefinition Height="194"/>
-                <RowDefinition Height="180"/>
+                <RowDefinition x:Name="HeaderRow" Height="54"/>
+                <RowDefinition x:Name="HeroRow" Height="194"/>
+                <RowDefinition x:Name="QuickAccessRow" Height="180"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
@@ -254,7 +254,7 @@
                         </Ellipse.Effect>
                     </Ellipse>
 
-                    <Grid Margin="30,18,24,18">
+                    <Grid x:Name="HeroContentGrid" Margin="30,18,24,18">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.25*"/>
                             <ColumnDefinition Width="1.35*"/>
@@ -518,7 +518,8 @@
                            Text="Быстрый доступ"
                            Style="{StaticResource SectionTitle}"/>
 
-                <UniformGrid Grid.Row="1"
+                <UniformGrid x:Name="QuickActionsGrid"
+                             Grid.Row="1"
                              Columns="4"
                              Rows="1"
                              Margin="0,9,0,0">

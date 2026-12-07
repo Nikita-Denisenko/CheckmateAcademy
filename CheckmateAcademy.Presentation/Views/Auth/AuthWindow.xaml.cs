@@ -8,13 +8,16 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 
 namespace CheckmateAcademy.Presentation.Views.Auth
 {
     public partial class AuthWindow : Window
     {
         private readonly IAuthService _authService;
+
         private bool _isSwitching;
+        private bool _isLoaded;
 
         public AuthWindow(IAuthService authService)
         {
@@ -27,31 +30,131 @@ namespace CheckmateAcademy.Presentation.Views.Auth
 
         private void AuthWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            UpdateFloatingPiecesScale();
+            _isLoaded = true;
+
+            ApplyResponsiveLayout();
 
             AnimateIn(HeaderPanel, 0, 0, -18);
             AnimateOpacity(DecorationPanel, 100, 900);
-            AnimateIn(IntroPanel, 160, -35, 12);
+
+            if (IntroPanel.Visibility == Visibility.Visible)
+                AnimateIn(IntroPanel, 160, -35, 12);
+
             AnimateIn(LoginHost, 320, 35, 8, true);
-            AnimateOpacity(FloatingPiecesPanel, 250, 900);
+
+            if (FloatingPiecesPanel.Visibility == Visibility.Visible)
+                AnimateOpacity(FloatingPiecesPanel, 250, 900);
         }
 
         private void AuthWindow_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            UpdateFloatingPiecesScale();
+            if (_isLoaded)
+                ApplyResponsiveLayout();
         }
 
-        private void UpdateFloatingPiecesScale()
+        private void ApplyResponsiveLayout()
         {
-            if (FloatingPiecesScale == null)
-            {
+            double width = ActualWidth;
+            double height = ActualHeight;
+
+            if (width <= 0 || height <= 0)
                 return;
+
+            bool compactWidth = width < 1000;
+            bool narrowWidth = width < 1100;
+            bool compactHeight = height < 800;
+            bool shortHeight = height < 710;
+
+            if (compactWidth)
+            {
+                ContentPanel.ColumnDefinitions[0].Width = new GridLength(0);
+                ContentPanel.ColumnDefinitions[1].Width =
+                    new GridLength(1, GridUnitType.Star);
+
+                IntroPanel.Visibility = Visibility.Collapsed;
+
+                Grid.SetColumn(LoginPanel, 0);
+                Grid.SetColumnSpan(LoginPanel, 2);
+
+                ContentPanel.Margin = new Thickness(
+                    narrowWidth ? 12 : 24,
+                    compactHeight ? 4 : 12,
+                    narrowWidth ? 12 : 24,
+                    compactHeight ? 4 : 12);
+            }
+            else
+            {
+                ContentPanel.ColumnDefinitions[0].Width =
+                    new GridLength(1.05, GridUnitType.Star);
+
+                ContentPanel.ColumnDefinitions[1].Width =
+                    new GridLength(1, GridUnitType.Star);
+
+                IntroPanel.Visibility = Visibility.Visible;
+
+                Grid.SetColumn(LoginPanel, 1);
+                Grid.SetColumnSpan(LoginPanel, 1);
+
+                ContentPanel.Margin = new Thickness(
+                    width < 1350 ? 30 : 50,
+                    compactHeight ? 4 : 15,
+                    width < 1350 ? 30 : 50,
+                    compactHeight ? 4 : 18);
+
+                IntroPanel.Margin = new Thickness(
+                    width < 1200 ? 24 : 0,
+                    0,
+                    width < 1350 ? 22 : 40,
+                    0);
             }
 
-            var scale = Math.Clamp(ActualWidth / 1440d, 1d, 1.3d);
+            FloatingPiecesPanel.Visibility =
+                compactWidth || compactHeight
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
 
-            FloatingPiecesScale.ScaleX = scale;
-            FloatingPiecesScale.ScaleY = scale;
+            HeaderPanel.Padding = compactWidth
+                ? new Thickness(20, 9, 20, 9)
+                : new Thickness(42, 16, 42, 16);
+
+            if (compactWidth)
+            {
+                HeaderLogo.Width = 48;
+                HeaderLogo.Height = 48;
+                BrandTitle.FontSize = 20;
+                BrandSubtitle.FontSize = 9;
+                FooterPanel.Padding = new Thickness(12, 7, 12, 7);
+            }
+            else
+            {
+                HeaderLogo.Width = 58;
+                HeaderLogo.Height = 58;
+                BrandTitle.FontSize = 23;
+                BrandSubtitle.FontSize = 11;
+                FooterPanel.Padding = new Thickness(20, 10, 20, 10);
+            }
+
+            FloatingPiecesScale.ScaleX =
+                Math.Clamp(width / 1440d, 0.75, 1.15);
+
+            FloatingPiecesScale.ScaleY = FloatingPiecesScale.ScaleX;
+
+            if (shortHeight)
+            {
+                HeaderPanel.Padding = new Thickness(
+                    compactWidth ? 14 : 26,
+                    6,
+                    compactWidth ? 14 : 26,
+                    6);
+
+                FooterPanel.Padding = new Thickness(10, 5, 10, 5);
+
+                ContentPanel.Margin = new Thickness(
+                    compactWidth ? 8 : 20,
+                    2,
+                    compactWidth ? 8 : 20,
+                    2);
+            }
         }
 
         private void ShowLoginView(bool animate = true)
@@ -77,9 +180,7 @@ namespace CheckmateAcademy.Presentation.Views.Auth
         private void SwitchView(UserControl nextView, bool animate = true)
         {
             if (_isSwitching)
-            {
                 return;
-            }
 
             _isSwitching = true;
 
@@ -242,33 +343,25 @@ namespace CheckmateAcademy.Presentation.Views.Auth
         private void FeatureCard_MouseEnter(object sender, MouseEventArgs e)
         {
             if (sender is Border card)
-            {
                 AnimateFeatureCard(card, true);
-            }
         }
 
         private void FeatureCard_MouseLeave(object sender, MouseEventArgs e)
         {
             if (sender is Border card)
-            {
                 AnimateFeatureCard(card, false);
-            }
         }
 
         private void FloatingBubble_MouseEnter(object sender, MouseEventArgs e)
         {
             if (sender is Border bubble)
-            {
                 AnimateFloatingBubble(bubble, true);
-            }
         }
 
         private void FloatingBubble_MouseLeave(object sender, MouseEventArgs e)
         {
             if (sender is Border bubble)
-            {
                 AnimateFloatingBubble(bubble, false);
-            }
         }
 
         private static void AnimateFeatureCard(Border card, bool isHovered)
@@ -406,12 +499,12 @@ namespace CheckmateAcademy.Presentation.Views.Auth
                 });
         }
 
-        private void WindowRoot_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private void WindowRoot_PreviewMouseDown(
+            object sender,
+            MouseButtonEventArgs e)
         {
             if (e.OriginalSource is not DependencyObject source)
-            {
                 return;
-            }
 
             if (FindAncestor<Control>(source) is TextBoxBase
                 or PasswordBox)
@@ -428,9 +521,7 @@ namespace CheckmateAcademy.Presentation.Views.Auth
             while (current != null)
             {
                 if (current is T result)
-                {
                     return result;
-                }
 
                 current = VisualTreeHelper.GetParent(current);
             }

@@ -59,6 +59,8 @@ namespace CheckmateAcademy.Presentation.Views
 
             InitializeComponent();
 
+            SizeChanged += AnalysisView_SizeChanged;
+
             ChessBoard.PositionChanged += ChessBoard_PositionChanged;
             ChessBoard.MoveHistoryChanged += ChessBoard_MoveHistoryChanged;
             ChessBoard.MoveMade += ChessBoard_MoveMade;
@@ -71,6 +73,8 @@ namespace CheckmateAcademy.Presentation.Views
             UpdateVariationVisibility();
             UpdateNavigationButtons();
             UpdateMoveHistory();
+
+            ApplyHeightLayout(ActualHeight);
         }
 
         public AnalysisView(
@@ -113,7 +117,7 @@ namespace CheckmateAcademy.Presentation.Views
                 OpponentNameText.Text = "Неизвестный бот";
                 OpponentTitleText.Text = "Шахматный соперник";
                 OpponentRatingText.Text = "Рейтинг не указан";
-                OpponentAvatar.Source = null;
+                OpponentAvatar.Fill = null;
                 OpponentAvatar.Visibility = Visibility.Collapsed;
                 OpponentAvatarPlaceholder.Visibility = Visibility.Visible;
                 return;
@@ -125,7 +129,13 @@ namespace CheckmateAcademy.Presentation.Views
 
             ImageSource? avatar = LoadOpponentAvatar(_opponent.AvatarPath);
 
-            OpponentAvatar.Source = avatar;
+            OpponentAvatar.Fill = avatar is null
+                ? null
+                : new ImageBrush(avatar)
+                {
+                    Stretch = Stretch.UniformToFill
+                };
+
             OpponentAvatar.Visibility = avatar is null
                 ? Visibility.Collapsed
                 : Visibility.Visible;
@@ -171,6 +181,8 @@ namespace CheckmateAcademy.Presentation.Views
             RoutedEventArgs e)
         {
             _isLoaded = true;
+
+            ApplyHeightLayout(ActualHeight);
 
             try
             {
@@ -227,6 +239,372 @@ namespace CheckmateAcademy.Presentation.Views
 
             StopAnalysis();
             ChessBoard.ClearAnalysisArrows();
+        }
+
+        private void AnalysisView_SizeChanged(
+            object sender,
+            SizeChangedEventArgs e)
+        {
+            ApplyHeightLayout(e.NewSize.Height);
+        }
+
+        private void ApplyHeightLayout(double height)
+        {
+            if (height <= 0 ||
+                StockfishPanel is null)
+            {
+                return;
+            }
+
+            if (height >= 850)
+            {
+                ApplyLargeLayout();
+                return;
+            }
+
+            if (height >= 760)
+            {
+                ApplyNormalCompactLayout();
+                return;
+            }
+
+            if (height >= 670)
+            {
+                ApplyCompactLayout();
+                return;
+            }
+
+            ApplySmallLayout();
+        }
+
+        private void ApplyLargeLayout()
+        {
+            OpponentPanel.Height = double.NaN;
+            OpponentPanel.Padding = new Thickness(10);
+            OpponentPanel.Margin = new Thickness(0, 0, 0, 10);
+
+            OpponentAvatarPlaceholder.Width = 42;
+            OpponentAvatarPlaceholder.Height = 42;
+            OpponentAvatar.Width = 42;
+            OpponentAvatar.Height = 42;
+
+            OpponentNameText.FontSize = 14;
+            OpponentTitleText.FontSize = 10;
+            OpponentRatingText.FontSize = 12;
+
+            MovesHistoryPanel.Padding = new Thickness(9);
+            MovesHistoryPanel.Margin = new Thickness(0, 10, 0, 0);
+            MoveHistoryScrollViewer.MaxHeight = 75;
+            MoveHistory.FontSize = 11;
+            MoveHistory.LineHeight = 18;
+
+            MoveNavigationPanel.Margin = new Thickness(0, 10, 0, 0);
+
+            SetNavigationButtonSize(39, 34, 14);
+
+            StockfishPanel.Padding = new Thickness(14);
+            StockfishPanel.Margin = new Thickness(0, 0, 0, 9);
+
+            StockfishTitleText.FontSize = 16;
+            StockfishIconText.FontSize = 22;
+            EngineStatusBadge.Padding = new Thickness(9, 5, 9, 5);
+
+            DepthSettingsPanel.Margin = new Thickness(0, 14, 0, 0);
+            DepthLabelText.FontSize = 12;
+            DepthValueText.FontSize = 19;
+            DepthSlider.Height = 24;
+            DepthSlider.Margin = new Thickness(0, 5, 0, 0);
+            DepthTicksPanel.Margin = new Thickness(0, 0, 0, 3);
+
+            MultiPvPanel.Margin = new Thickness(0, 10, 0, 0);
+            MultiPvLabelText.FontSize = 12;
+            MultiPvLabelText.Margin = new Thickness(0, 0, 0, 9);
+
+            SetMultiPvButtonSize(40, 13);
+
+            AnalyzePanel.Margin = new Thickness(0, 12, 0, 0);
+            AnalyzeButton.Height = 41;
+            AnalyzeButton.MinWidth = 135;
+            AnalyzeButton.FontSize = 13;
+            AnalyzeButton.Padding = new Thickness(16, 0, 16, 0);
+
+            EvaluationPanel.Padding = new Thickness(14);
+            EvaluationPanel.Margin = new Thickness(0, 0, 0, 9);
+            EvaluationText.FontSize = 30;
+            EvaluationDescription.FontSize = 11;
+
+            VariationsPanel.Padding = new Thickness(13);
+            VariationsTitleText.FontSize = 15;
+
+            Variation1Button.Padding = new Thickness(12);
+            Variation1Button.Margin = new Thickness(0, 11, 0, 9);
+            Variation2Button.Padding = new Thickness(12);
+            Variation2Button.Margin = new Thickness(0, 0, 0, 7);
+            Variation3Button.Padding = new Thickness(12);
+
+            Variation1MoveText.FontSize = 16;
+            Variation2MoveText.FontSize = 15;
+            Variation3MoveText.FontSize = 15;
+
+            Variation1PvText.FontSize = 11;
+            Variation2PvText.FontSize = 11;
+            Variation3PvText.FontSize = 11;
+        }
+
+        private void ApplyNormalCompactLayout()
+        {
+            OpponentPanel.Height = double.NaN;
+            OpponentPanel.Padding = new Thickness(8);
+            OpponentPanel.Margin = new Thickness(0, 0, 0, 7);
+
+            OpponentAvatarPlaceholder.Width = 36;
+            OpponentAvatarPlaceholder.Height = 36;
+            OpponentAvatar.Width = 36;
+            OpponentAvatar.Height = 36;
+
+            OpponentNameText.FontSize = 13;
+            OpponentTitleText.FontSize = 9;
+            OpponentRatingText.FontSize = 11;
+
+            MovesHistoryPanel.Padding = new Thickness(7);
+            MovesHistoryPanel.Margin = new Thickness(0, 7, 0, 0);
+            MoveHistoryScrollViewer.MaxHeight = 58;
+            MoveHistory.FontSize = 10;
+            MoveHistory.LineHeight = 15;
+
+            MoveNavigationPanel.Margin = new Thickness(0, 7, 0, 0);
+
+            SetNavigationButtonSize(34, 30, 12);
+
+            StockfishPanel.Padding = new Thickness(11);
+            StockfishPanel.Margin = new Thickness(0, 0, 0, 6);
+
+            StockfishTitleText.FontSize = 15;
+            StockfishIconText.FontSize = 20;
+            EngineStatusBadge.Padding = new Thickness(7, 4, 7, 4);
+
+            DepthSettingsPanel.Margin = new Thickness(0, 9, 0, 0);
+            DepthLabelText.FontSize = 11;
+            DepthValueText.FontSize = 17;
+            DepthSlider.Height = 20;
+            DepthSlider.Margin = new Thickness(0, 3, 0, 0);
+            DepthTicksPanel.Margin = new Thickness(0, 0, 0, 2);
+
+            MultiPvPanel.Margin = new Thickness(0, 7, 0, 0);
+            MultiPvLabelText.FontSize = 11;
+            MultiPvLabelText.Margin = new Thickness(0, 0, 0, 6);
+
+            SetMultiPvButtonSize(34, 12);
+
+            AnalyzePanel.Margin = new Thickness(0, 8, 0, 0);
+            AnalyzeButton.Height = 35;
+            AnalyzeButton.MinWidth = 120;
+            AnalyzeButton.FontSize = 12;
+            AnalyzeButton.Padding = new Thickness(12, 0, 12, 0);
+
+            EvaluationPanel.Padding = new Thickness(11);
+            EvaluationPanel.Margin = new Thickness(0, 0, 0, 6);
+            EvaluationText.FontSize = 26;
+            EvaluationDescription.FontSize = 10;
+
+            VariationsPanel.Padding = new Thickness(10);
+            VariationsTitleText.FontSize = 14;
+
+            Variation1Button.Padding = new Thickness(9);
+            Variation1Button.Margin = new Thickness(0, 7, 0, 6);
+            Variation2Button.Padding = new Thickness(9);
+            Variation2Button.Margin = new Thickness(0, 0, 0, 5);
+            Variation3Button.Padding = new Thickness(9);
+
+            Variation1MoveText.FontSize = 15;
+            Variation2MoveText.FontSize = 14;
+            Variation3MoveText.FontSize = 14;
+
+            Variation1PvText.FontSize = 10;
+            Variation2PvText.FontSize = 10;
+            Variation3PvText.FontSize = 10;
+        }
+
+        private void ApplyCompactLayout()
+        {
+            OpponentPanel.Height = double.NaN;
+            OpponentPanel.Padding = new Thickness(6);
+            OpponentPanel.Margin = new Thickness(0, 0, 0, 5);
+
+            OpponentAvatarPlaceholder.Width = 30;
+            OpponentAvatarPlaceholder.Height = 30;
+            OpponentAvatar.Width = 30;
+            OpponentAvatar.Height = 30;
+
+            OpponentNameText.FontSize = 12;
+            OpponentTitleText.FontSize = 8;
+            OpponentRatingText.FontSize = 10;
+
+            MovesHistoryPanel.Padding = new Thickness(6);
+            MovesHistoryPanel.Margin = new Thickness(0, 5, 0, 0);
+            MoveHistoryScrollViewer.MaxHeight = 42;
+            MoveHistory.FontSize = 9;
+            MoveHistory.LineHeight = 13;
+
+            MoveNavigationPanel.Margin = new Thickness(0, 5, 0, 0);
+
+            SetNavigationButtonSize(29, 26, 11);
+
+            StockfishPanel.Padding = new Thickness(8);
+            StockfishPanel.Margin = new Thickness(0, 0, 0, 5);
+
+            StockfishTitleText.FontSize = 14;
+            StockfishIconText.FontSize = 18;
+            EngineStatusBadge.Padding = new Thickness(6, 3, 6, 3);
+
+            DepthSettingsPanel.Margin = new Thickness(0, 6, 0, 0);
+            DepthLabelText.FontSize = 10;
+            DepthValueText.FontSize = 15;
+            DepthSlider.Height = 17;
+            DepthSlider.Margin = new Thickness(0, 1, 0, 0);
+            DepthTicksPanel.Margin = new Thickness(0, 0, 0, 1);
+
+            MultiPvPanel.Margin = new Thickness(0, 5, 0, 0);
+            MultiPvLabelText.FontSize = 10;
+            MultiPvLabelText.Margin = new Thickness(0, 0, 0, 4);
+
+            SetMultiPvButtonSize(29, 11);
+
+            AnalyzePanel.Margin = new Thickness(0, 5, 0, 0);
+            AnalyzeButton.Height = 31;
+            AnalyzeButton.MinWidth = 108;
+            AnalyzeButton.FontSize = 11;
+            AnalyzeButton.Padding = new Thickness(9, 0, 9, 0);
+
+            EvaluationPanel.Padding = new Thickness(9);
+            EvaluationPanel.Margin = new Thickness(0, 0, 0, 5);
+            EvaluationText.FontSize = 23;
+            EvaluationDescription.FontSize = 9;
+
+            VariationsPanel.Padding = new Thickness(8);
+            VariationsTitleText.FontSize = 13;
+
+            Variation1Button.Padding = new Thickness(7);
+            Variation1Button.Margin = new Thickness(0, 5, 0, 4);
+            Variation2Button.Padding = new Thickness(7);
+            Variation2Button.Margin = new Thickness(0, 0, 0, 4);
+            Variation3Button.Padding = new Thickness(7);
+
+            Variation1MoveText.FontSize = 14;
+            Variation2MoveText.FontSize = 13;
+            Variation3MoveText.FontSize = 13;
+
+            Variation1PvText.FontSize = 9;
+            Variation2PvText.FontSize = 9;
+            Variation3PvText.FontSize = 9;
+        }
+
+        private void ApplySmallLayout()
+        {
+            OpponentPanel.Height = double.NaN;
+            OpponentPanel.Padding = new Thickness(5);
+            OpponentPanel.Margin = new Thickness(0, 0, 0, 4);
+
+            OpponentAvatarPlaceholder.Width = 26;
+            OpponentAvatarPlaceholder.Height = 26;
+            OpponentAvatar.Width = 26;
+            OpponentAvatar.Height = 26;
+
+            OpponentNameText.FontSize = 11;
+            OpponentTitleText.FontSize = 8;
+            OpponentRatingText.FontSize = 9;
+
+            MovesHistoryPanel.Padding = new Thickness(5);
+            MovesHistoryPanel.Margin = new Thickness(0, 4, 0, 0);
+            MoveHistoryScrollViewer.MaxHeight = 30;
+            MoveHistory.FontSize = 8;
+            MoveHistory.LineHeight = 11;
+
+            MoveNavigationPanel.Margin = new Thickness(0, 4, 0, 0);
+
+            SetNavigationButtonSize(25, 23, 10);
+
+            StockfishPanel.Padding = new Thickness(6);
+            StockfishPanel.Margin = new Thickness(0, 0, 0, 4);
+
+            StockfishTitleText.FontSize = 13;
+            StockfishIconText.FontSize = 16;
+            EngineStatusBadge.Padding = new Thickness(5, 2, 5, 2);
+
+            DepthSettingsPanel.Margin = new Thickness(0, 4, 0, 0);
+            DepthLabelText.FontSize = 9;
+            DepthValueText.FontSize = 13;
+            DepthSlider.Height = 15;
+            DepthSlider.Margin = new Thickness(0);
+            DepthTicksPanel.Margin = new Thickness(0);
+
+            MultiPvPanel.Margin = new Thickness(0, 3, 0, 0);
+            MultiPvLabelText.FontSize = 9;
+            MultiPvLabelText.Margin = new Thickness(0, 0, 0, 3);
+
+            SetMultiPvButtonSize(25, 10);
+
+            AnalyzePanel.Margin = new Thickness(0, 3, 0, 0);
+            AnalyzeButton.Height = 27;
+            AnalyzeButton.MinWidth = 96;
+            AnalyzeButton.FontSize = 10;
+            AnalyzeButton.Padding = new Thickness(7, 0, 7, 0);
+
+            EvaluationPanel.Padding = new Thickness(7);
+            EvaluationPanel.Margin = new Thickness(0, 0, 0, 4);
+            EvaluationText.FontSize = 20;
+            EvaluationDescription.FontSize = 8;
+
+            VariationsPanel.Padding = new Thickness(6);
+            VariationsTitleText.FontSize = 12;
+
+            Variation1Button.Padding = new Thickness(5);
+            Variation1Button.Margin = new Thickness(0, 4, 0, 3);
+            Variation2Button.Padding = new Thickness(5);
+            Variation2Button.Margin = new Thickness(0, 0, 0, 3);
+            Variation3Button.Padding = new Thickness(5);
+
+            Variation1MoveText.FontSize = 12;
+            Variation2MoveText.FontSize = 11;
+            Variation3MoveText.FontSize = 11;
+
+            Variation1PvText.FontSize = 8;
+            Variation2PvText.FontSize = 8;
+            Variation3PvText.FontSize = 8;
+        }
+
+        private void SetNavigationButtonSize(
+            double width,
+            double height,
+            double fontSize)
+        {
+            Button[] buttons =
+            [
+                FirstMoveButton,
+                PreviousMoveButton,
+                NextMoveButton,
+                LastMoveButton
+            ];
+
+            foreach (Button button in buttons)
+            {
+                button.Width = width;
+                button.Height = height;
+                button.FontSize = fontSize;
+            }
+        }
+
+        private void SetMultiPvButtonSize(
+            double height,
+            double fontSize)
+        {
+            MultiPv1Button.Height = height;
+            MultiPv2Button.Height = height;
+            MultiPv3Button.Height = height;
+
+            MultiPv1Button.FontSize = fontSize;
+            MultiPv2Button.FontSize = fontSize;
+            MultiPv3Button.FontSize = fontSize;
         }
 
         private void LoadSourceGame()

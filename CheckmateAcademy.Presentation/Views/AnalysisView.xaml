@@ -266,6 +266,8 @@
                                       Height="42"
                                       VerticalAlignment="Center">
                                     <Border x:Name="OpponentAvatarPlaceholder"
+                                            Width="42"
+                                            Height="42"
                                             Background="#28517C"
                                             BorderBrush="#4776A5"
                                             BorderThickness="1"
@@ -278,17 +280,14 @@
                                                    VerticalAlignment="Center"/>
                                     </Border>
 
-                                    <Image x:Name="OpponentAvatar"
-                                           Width="42"
-                                           Height="42"
-                                           Stretch="UniformToFill"
-                                           Visibility="Collapsed">
-                                        <Image.Clip>
-                                            <EllipseGeometry Center="21,21"
-                                                             RadiusX="21"
-                                                             RadiusY="21"/>
-                                        </Image.Clip>
-                                    </Image>
+                                    <Ellipse x:Name="OpponentAvatar"
+                                             Width="42"
+                                             Height="42"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center"
+                                             Stroke="#4776A5"
+                                             StrokeThickness="1"
+                                             Visibility="Collapsed"/>
                                 </Grid>
 
                                 <StackPanel Grid.Column="1"
@@ -362,7 +361,8 @@
                                        HorizontalAlignment="Right"/>
                         </Grid>
 
-                        <Border Grid.Row="2"
+                        <Border x:Name="MovesHistoryPanel"
+                                Grid.Row="2"
                                 Background="#142F50"
                                 BorderBrush="#315987"
                                 BorderThickness="1"
@@ -383,7 +383,8 @@
                             </ScrollViewer>
                         </Border>
 
-                        <Grid Grid.Row="3"
+                        <Grid x:Name="MoveNavigationPanel"
+                              Grid.Row="3"
                               Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -427,7 +428,8 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1"
+                <Border x:Name="StockfishPanel"
+                        Grid.Row="1"
                         Style="{StaticResource PanelStyle}"
                         Padding="14"
                         Margin="0,0,0,9">
@@ -444,12 +446,14 @@
                         <Grid>
                             <StackPanel Orientation="Horizontal"
                                         VerticalAlignment="Center">
-                                <TextBlock Text="♞"
+                                <TextBlock x:Name="StockfishIconText"
+                                           Text="♞"
                                            FontFamily="Segoe UI Symbol"
                                            Foreground="#8CC4FF"
                                            FontSize="22"
                                            Margin="0,0,9,0"/>
-                                <TextBlock Text="Stockfish"
+                                <TextBlock x:Name="StockfishTitleText"
+                                           Text="Stockfish"
                                            Foreground="{StaticResource TextBrush}"
                                            FontSize="16"
                                            FontWeight="SemiBold"
@@ -472,14 +476,16 @@
                             </Border>
                         </Grid>
 
-                        <Grid Grid.Row="1"
+                        <Grid x:Name="DepthSettingsPanel"
+                              Grid.Row="1"
                               Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="Глубина анализа"
+                            <TextBlock x:Name="DepthLabelText"
+                                       Text="Глубина анализа"
                                        Foreground="{StaticResource MutedBrush}"
                                        FontSize="12"
                                        VerticalAlignment="Center"/>
@@ -503,7 +509,8 @@
                                 ValueChanged="DepthSlider_ValueChanged"
                                 Margin="0,5,0,0"/>
 
-                        <Grid Grid.Row="3"
+                        <Grid x:Name="DepthTicksPanel"
+                              Grid.Row="3"
                               Margin="0,0,0,3">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -526,14 +533,16 @@
                                        HorizontalAlignment="Right"/>
                         </Grid>
 
-                        <Grid Grid.Row="4"
+                        <Grid x:Name="MultiPvPanel"
+                              Grid.Row="4"
                               Margin="0,10,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="Количество вариантов"
+                            <TextBlock x:Name="MultiPvLabelText"
+                                       Text="Количество вариантов"
                                        Foreground="{StaticResource MutedBrush}"
                                        FontSize="12"
                                        Margin="0,0,0,9"/>
@@ -571,7 +580,8 @@
                             </Grid>
                         </Grid>
 
-                        <Grid Grid.Row="5"
+                        <Grid x:Name="AnalyzePanel"
+                              Grid.Row="5"
                               Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -602,7 +612,8 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="2"
+                <Border x:Name="EvaluationPanel"
+                        Grid.Row="2"
                         Style="{StaticResource PanelStyle}"
                         Padding="14"
                         Margin="0,0,0,9">
@@ -653,7 +664,8 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="3"
+                <Border x:Name="VariationsPanel"
+                        Grid.Row="3"
                         Style="{StaticResource PanelStyle}"
                         Padding="13">
                     <Grid>
@@ -669,7 +681,8 @@
                                        Foreground="#8CC4FF"
                                        FontSize="21"
                                        Margin="0,0,9,0"/>
-                            <TextBlock Text="Лучшие продолжения"
+                            <TextBlock x:Name="VariationsTitleText"
+                                       Text="Лучшие продолжения"
                                        Foreground="{StaticResource TextBrush}"
                                        FontSize="15"
                                        FontWeight="SemiBold"

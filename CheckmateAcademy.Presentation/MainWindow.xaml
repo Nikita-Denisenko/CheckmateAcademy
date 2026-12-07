@@ -4,9 +4,10 @@
         Title="Checkmate Academy"
         Width="1440"
         Height="900"
-        MinWidth="1320"
-        MinHeight="850"
+        MinWidth="820"
+        MinHeight="460"
         WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
         Background="#080F1D"
         Foreground="#F1F5F9"
         FontFamily="Segoe UI"
@@ -195,7 +196,7 @@
 
     <Grid Background="{StaticResource AppBackground}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="246"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="246"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -203,10 +204,10 @@
                 Background="{StaticResource SidebarBackground}"
                 BorderBrush="#1E2D45"
                 BorderThickness="0,0,1,0">
-            <Grid Margin="19,24,19,18">
+            <Grid x:Name="SidebarGrid" Margin="19,24,19,18">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="35"/>
+                    <RowDefinition x:Name="SidebarSpacerRow" Height="35"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
@@ -324,7 +325,8 @@
                     </Button>
                 </StackPanel>
 
-                <Border Grid.Row="3"
+                <Border x:Name="AcademyPromoCard"
+                        Grid.Row="3"
                         VerticalAlignment="Bottom"
                         Margin="0,0,0,18"
                         Background="#111E33"
@@ -351,7 +353,8 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row="4"
+                <Border x:Name="SidebarFooterCard"
+                        Grid.Row="4"
                         Background="#111E33"
                         BorderBrush="#263B5B"
                         BorderThickness="1"
@@ -400,7 +403,7 @@
 
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="80"/>
+                    <RowDefinition x:Name="HeaderRow" Height="80"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
@@ -408,7 +411,7 @@
                         Background="#0B1424"
                         BorderBrush="#1E2D45"
                         BorderThickness="0,0,0,1">
-                    <Grid Margin="30,0,30,0">
+                    <Grid x:Name="HeaderGrid" Margin="30,0,30,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -610,5 +613,21 @@
                 </Grid>
             </Grid>
         </Grid>
+        <Border HorizontalAlignment="Right"
+        VerticalAlignment="Bottom"
+        Margin="0,0,14,10"
+        Padding="9,5"
+        Background="#E6111E33"
+        BorderBrush="#315078"
+        BorderThickness="1"
+        CornerRadius="7"
+        Panel.ZIndex="200"
+        IsHitTestVisible="False">
+            <TextBlock x:Name="WindowSizeText"
+               Text="1440 × 900 px"
+               FontSize="11"
+               Foreground="#A8C9EF"
+               FontFamily="Consolas"/>
+        </Border>
     </Grid>
 </Window>

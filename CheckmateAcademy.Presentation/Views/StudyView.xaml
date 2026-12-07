@@ -236,9 +236,9 @@
 
         <Grid Grid.Row="1" Margin="27,0,27,17">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="225"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="330"/>
+                <ColumnDefinition Width="1.15*" MinWidth="190"/>
+                <ColumnDefinition Width="4.1*" MinWidth="420"/>
+                <ColumnDefinition Width="1.7*" MinWidth="285"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0"
@@ -322,30 +322,30 @@
             </Border>
 
             <Border Grid.Column="1"
-        Background="#172D4B"
-        BorderBrush="#365982"
-        BorderThickness="1"
-        CornerRadius="17"
-        Padding="13"
-        Margin="0,0,12,0"
-        ClipToBounds="True">
+                    Background="#172D4B"
+                    BorderBrush="#365982"
+                    BorderThickness="1"
+                    CornerRadius="17"
+                    Padding="13"
+                    Margin="0,0,12,0"
+                    ClipToBounds="True">
                 <Grid>
                     <Ellipse Width="390"
-                 Height="390"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center"
-                 Fill="#3B82F6"
-                 Opacity="0.10">
+                             Height="390"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center"
+                             Fill="#3B82F6"
+                             Opacity="0.10">
                         <Ellipse.Effect>
                             <BlurEffect Radius="85"/>
                         </Ellipse.Effect>
                     </Ellipse>
 
                     <Viewbox Stretch="Uniform"
-                 MaxWidth="760"
-                 MaxHeight="780"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center">
+                             MaxWidth="760"
+                             MaxHeight="780"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center">
                         <board:ChessBoardView x:Name="StudyBoard"/>
                     </Viewbox>
                 </Grid>
@@ -353,8 +353,8 @@
 
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="2.4*"/>
-                    <RowDefinition Height="1.5*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="88"/>
                 </Grid.RowDefinitions>
 

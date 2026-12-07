@@ -1,7 +1,9 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,11 +20,13 @@ namespace CheckmateAcademy.Presentation.Views
     {
         private readonly IUserService _userService;
         private readonly ICurrentUserService _currentUserService;
+        private readonly Dictionary<FrameworkElement, double> _originalFontSizes = new();
 
         private UserProfileResponse? _profile;
         private string? _pendingAvatarPath;
         private bool _removeAvatar;
         private bool _isLoaded;
+        private bool _fontSizesCaptured;
 
         public event Action<ImageSource?>? AvatarChanged;
 
@@ -40,6 +44,8 @@ namespace CheckmateAcademy.Presentation.Views
 
         private async void ProfileView_Loaded(object sender, RoutedEventArgs e)
         {
+            UpdateResponsiveLayout();
+
             if (_isLoaded)
                 return;
 
@@ -80,6 +86,195 @@ namespace CheckmateAcademy.Presentation.Views
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+            }
+        }
+
+        private void ProfileView_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateResponsiveLayout();
+        }
+
+        private void UpdateResponsiveLayout()
+        {
+            if (PageRoot is null || ActualWidth <= 0 || ActualHeight <= 0)
+                return;
+
+            var layoutGrid = PageRoot.Children
+                .OfType<Grid>()
+                .FirstOrDefault(grid => !ReferenceEquals(grid, LoadingOverlay));
+
+            if (layoutGrid is null || layoutGrid.RowDefinitions.Count < 3)
+                return;
+
+            var width = ActualWidth;
+            var height = ActualHeight;
+
+            var isCompact = width < 1100;
+            var isSmall = width < 900;
+            var isVerySmall = width < 760;
+            var isShort = height < 760;
+
+            var outerMargin = isVerySmall ? 10 : isSmall ? 14 : isCompact ? 20 : 27;
+            var verticalMargin = isShort ? 9 : 16;
+
+            layoutGrid.Margin = new Thickness(
+                outerMargin,
+                verticalMargin,
+                outerMargin,
+                isShort ? 10 : 17);
+
+            layoutGrid.RowDefinitions[0].Height = new GridLength(
+                isShort
+                    ? isVerySmall ? 108 : 120
+                    : 150);
+
+            layoutGrid.RowDefinitions[1].Height = new GridLength(
+                isShort
+                    ? isVerySmall ? 76 : 84
+                    : 104);
+
+            var headerBorder = layoutGrid.Children
+                .OfType<Border>()
+                .FirstOrDefault(border => Grid.GetRow(border) == 0);
+
+            var statsBorder = layoutGrid.Children
+                .OfType<Border>()
+                .FirstOrDefault(border => Grid.GetRow(border) == 1);
+
+            var contentGrid = layoutGrid.Children
+                .OfType<Grid>()
+                .FirstOrDefault(grid => Grid.GetRow(grid) == 2);
+
+            if (headerBorder?.Child is Grid headerGrid)
+            {
+                headerGrid.Margin = isCompact
+                    ? new Thickness(18, 12, 17, 12)
+                    : new Thickness(25, 18, 24, 18);
+
+                if (headerGrid.ColumnDefinitions.Count >= 3)
+                {
+                    headerGrid.ColumnDefinitions[0].Width = new GridLength(
+                        isVerySmall ? 78 : isSmall ? 88 : isCompact ? 100 : 112);
+                }
+
+                var avatarGrid = AvatarPlaceholder.Parent as Grid;
+                var avatarBorder = avatarGrid?.Parent as Border;
+
+                if (avatarBorder is not null)
+                {
+                    var avatarSize = isVerySmall ? 66 : isSmall ? 76 : isCompact ? 86 : 96;
+
+                    avatarBorder.Width = avatarSize;
+                    avatarBorder.Height = avatarSize;
+                }
+            }
+
+            if (statsBorder is not null)
+            {
+                statsBorder.Padding = isCompact
+                    ? new Thickness(5)
+                    : new Thickness(8);
+            }
+
+            if (contentGrid is not null)
+            {
+                contentGrid.Margin = new Thickness(0, isShort ? 9 : 14, 0, 0);
+
+                var leftGrid = contentGrid.Children
+                    .OfType<Grid>()
+                    .FirstOrDefault(grid => Grid.GetColumn(grid) == 0);
+
+                var rightGrid = contentGrid.Children
+                    .OfType<Grid>()
+                    .FirstOrDefault(grid => Grid.GetColumn(grid) == 1);
+
+                var columnGap = isVerySmall ? 5 : isSmall ? 6 : 9;
+
+                if (leftGrid is not null)
+                {
+                    leftGrid.Margin = new Thickness(0, 0, columnGap, 0);
+                }
+
+                if (rightGrid is not null)
+                {
+                    rightGrid.Margin = new Thickness(columnGap, 0, 0, 0);
+                }
+
+                var tilePadding = isVerySmall
+                    ? new Thickness(12)
+                    : isSmall
+                        ? new Thickness(14)
+                        : isCompact
+                            ? new Thickness(17)
+                            : new Thickness(21);
+
+                foreach (var border in FindVisualChildren<Border>(contentGrid))
+                {
+                    if (ReferenceEquals(border.Style, Resources["ProfileTile"]))
+                        border.Padding = tilePadding;
+                }
+            }
+
+            ApplyResponsiveFontSizes(
+                isVerySmall ? 0.82 :
+                isSmall ? 0.88 :
+                isCompact ? 0.94 : 1.0);
+
+            var buttonPadding = isVerySmall
+                ? new Thickness(11, 8, 11, 8)
+                : isSmall
+                    ? new Thickness(13, 9, 13, 9)
+                    : isCompact
+                        ? new Thickness(16, 10, 16, 10)
+                        : new Thickness(19, 12, 19, 12);
+
+            EditButton.Padding = buttonPadding;
+            SaveButton.Padding = buttonPadding;
+            CancelButton.Padding = buttonPadding;
+        }
+
+        private void ApplyResponsiveFontSizes(double scale)
+        {
+            if (!_fontSizesCaptured)
+            {
+                foreach (var element in FindVisualChildren<FrameworkElement>(PageRoot))
+                {
+                    if (element is TextBlock || element is Control)
+                    {
+                        _originalFontSizes[element] = element switch
+                        {
+                            TextBlock textBlock => textBlock.FontSize,
+                            Control control => control.FontSize,
+                            _ => 14
+                        };
+                    }
+                }
+
+                _fontSizesCaptured = true;
+            }
+
+            foreach (var pair in _originalFontSizes)
+            {
+                pair.Key.SetValue(
+                    Control.FontSizeProperty,
+                    pair.Value * scale);
+            }
+        }
+
+        private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent)
+            where T : DependencyObject
+        {
+            var count = VisualTreeHelper.GetChildrenCount(parent);
+
+            for (var i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+
+                if (child is T result)
+                    yield return result;
+
+                foreach (var descendant in FindVisualChildren<T>(child))
+                    yield return descendant;
             }
         }
 

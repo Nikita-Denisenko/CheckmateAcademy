@@ -5,7 +5,9 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CheckmateAcademy.Application.DTOs.Requests.ChessTaskCategories;
 using CheckmateAcademy.Application.Interfaces.Services;
 
@@ -30,6 +32,7 @@ namespace CheckmateAcademy.Presentation.Views
             DataContext = this;
 
             Loaded += TaskCategoriesView_Loaded;
+            SizeChanged += TaskCategoriesView_SizeChanged;
         }
 
         private async void TaskCategoriesView_Loaded(
@@ -68,6 +71,10 @@ namespace CheckmateAcademy.Presentation.Views
                         IsMix = false
                     });
                 }
+
+                await Dispatcher.InvokeAsync(
+                    UpdateCategoryCardSizes,
+                    DispatcherPriority.Loaded);
             }
             catch (Exception)
             {
@@ -76,6 +83,94 @@ namespace CheckmateAcademy.Presentation.Views
                     "Ошибка",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+            }
+        }
+
+        private void TaskCategoriesView_SizeChanged(
+            object sender,
+            SizeChangedEventArgs e)
+        {
+            Dispatcher.BeginInvoke(
+                UpdateCategoryCardSizes,
+                DispatcherPriority.Loaded);
+        }
+
+
+        private void UpdateCategoryCardSizes()
+        {
+            if (!IsLoaded || CategoryCards.ActualWidth <= 0)
+                return;
+
+            const double spacing = 18;
+
+            var availableWidth = CategoryCards.ActualWidth;
+
+            int columns;
+            double cardWidth;
+            double cardHeight;
+            double imageWidth;
+
+            if (availableWidth >= 1376)
+            {
+                columns = 3;
+                cardWidth = 440;
+                cardHeight = 225;
+                imageWidth = 170;
+            }
+            else if (availableWidth >= 920)
+            {
+                columns = 2;
+                cardWidth = 360;
+                cardHeight = 190;
+                imageWidth = 140;
+            }
+            else
+            {
+                columns = 1;
+                cardWidth = Math.Min(300, availableWidth);
+                cardWidth = Math.Max(240, cardWidth);
+                cardHeight = 170;
+                imageWidth = cardWidth * 0.36;
+            }
+
+            var maxCardWidth = (availableWidth - spacing * (columns - 1)) / columns;
+            cardWidth = Math.Min(cardWidth, maxCardWidth);
+
+            foreach (var button in FindVisualChildren<Button>(CategoryCards))
+            {
+                if (button.Tag is not CategoryCardViewModel)
+                    continue;
+
+                button.Width = cardWidth;
+                button.Height = cardHeight;
+
+                var cardGrid = FindVisualChildren<Grid>(button)
+                    .FirstOrDefault(grid => grid.ColumnDefinitions.Count == 2);
+
+                if (cardGrid is not null)
+                {
+                    cardGrid.ColumnDefinitions[0].Width =
+                        new GridLength(Math.Min(imageWidth, cardWidth * 0.4));
+                }
+            }
+        }
+
+
+        private static IEnumerable<T> FindVisualChildren<T>(
+            DependencyObject parent)
+            where T : DependencyObject
+        {
+            var childrenCount = VisualTreeHelper.GetChildrenCount(parent);
+
+            for (var i = 0; i < childrenCount; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+
+                if (child is T result)
+                    yield return result;
+
+                foreach (var descendant in FindVisualChildren<T>(child))
+                    yield return descendant;
             }
         }
 
