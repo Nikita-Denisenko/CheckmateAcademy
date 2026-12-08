@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CheckmateAcademy.Application\CheckmateAcademy.Application.csproj" />
+		<ProjectReference Include="..\CheckmateAcademy.Domain\CheckmateAcademy.Domain.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="ChessEngine\Stockfish\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+</Project>
+

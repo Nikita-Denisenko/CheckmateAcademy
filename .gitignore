@@ -22,9 +22,7 @@
 **/[Bb]uilds/
 **/[Ll]ogs/
 **/[Uu]ser[Ss]ettings/
-**/*.csproj
 **/*.unityproj
-**/*.sln
 **/*.userprefs
 **/*.pidb
 **/*.booproj
