@@ -16,6 +16,7 @@ public record UserExerciseProgressData
 
     public DateTime StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public int CurrentMoveIndex { get; set; }
 }
 
 

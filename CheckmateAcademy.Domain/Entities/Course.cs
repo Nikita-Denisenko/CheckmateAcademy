@@ -7,6 +7,7 @@ namespace CheckmateAcademy.Domain.Entities
         public int Id { get; }
         public string Name { get; private set; }
         public string Description { get; private set; }
+        public string ImagePath { get; private set; }
 
         private readonly List<Lesson> _lessons = [];
         public IReadOnlyCollection<Lesson> Lessons => _lessons;
@@ -15,6 +16,7 @@ namespace CheckmateAcademy.Domain.Entities
             int id,
             string name,
             string description,
+            string imagePath,
             IEnumerable<Lesson>? lessons = null)
         {
             DomainValidation.PositiveId(id, nameof(id));
@@ -29,7 +31,7 @@ namespace CheckmateAcademy.Domain.Entities
             Id = id;
             Name = name;
             Description = description;
-
+            ImagePath = imagePath;
             _lessons.AddRange(courseLessons);
         }
     }

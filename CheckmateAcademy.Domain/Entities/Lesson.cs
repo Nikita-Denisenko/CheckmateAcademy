@@ -1,46 +1,66 @@
-﻿using CheckmateAcademy.Domain.Common;
+﻿
+using CheckmateAcademy.Domain.Common;
 
-namespace CheckmateAcademy.Domain.Entities
+namespace CheckmateAcademy.Domain.Entities;
+
+public class Lesson
 {
-    public class Lesson
+    public int Id { get; }
+    public string Title { get; private set; }
+    public string Description { get; private set; }
+    public int Order { get; }
+
+    private readonly List<LessonSlide> _slides = [];
+    public IReadOnlyCollection<LessonSlide> Slides => _slides;
+
+    public Lesson(
+        int id,
+        string title,
+        string description,
+        int order,
+        IEnumerable<LessonSlide>? slides = null)
     {
-        public int Id { get; }
-        public string Title { get; private set; }
-        public string Description { get; private set; }
-        public int Order { get; }
+        DomainValidation.PositiveId(id, nameof(id));
+        DomainValidation.NotEmptyString(title, nameof(title));
+        DomainValidation.PositiveOrder(order, nameof(order));
+        DomainValidation.NotEmptyString(description, nameof(description));
 
-        private readonly List<LessonSlide> _slides = [];
-        public IReadOnlyCollection<LessonSlide> Slides => _slides;
+        var lessonSlides = DomainValidation.OrderedCollection(
+            slides,
+            nameof(slides),
+            slide => slide.Order);
 
-        public Lesson(
-            int id,
-            string title,
-            string description,
-            int order,
-            IEnumerable<LessonSlide>? slides = null)
-        {
-            DomainValidation.PositiveId(id, nameof(id));
-            DomainValidation.NotEmptyString(title, nameof(title));
+        Id = id;
+        Title = title;
+        Description = description;
+        Order = order;
 
-            DomainValidation.PositiveOrder(
-                order,
-                nameof(order));
+        _slides.AddRange(lessonSlides);
+    }
 
-            DomainValidation.NotEmptyString(
-                description,
-                nameof(description));
+    public Lesson ReplaceSlide(int slideOrder, LessonSlide newSlide)
+    {
+        ArgumentNullException.ThrowIfNull(newSlide);
 
-            var lessonSlides = DomainValidation.OrderedCollection(
-                slides,
-                nameof(slides),
-                slide => slide.Order);
+        var slides = _slides.ToList();
+        var index = slides.FindIndex(slide => slide.Order == slideOrder);
 
-            Id = id;
-            Title = title;
-            Description = description;
-            Order = order;
+        if (index == -1)
+            throw new InvalidOperationException("Slide not found.");
 
-            _slides.AddRange(lessonSlides);
-        }
+        if (newSlide.Order != slideOrder)
+            throw new ArgumentException(
+                "Replacement slide must have the same order.",
+                nameof(newSlide));
+
+        slides[index] = newSlide;
+
+        return new Lesson(
+            Id,
+            Title,
+            Description,
+            Order,
+            slides);
     }
 }
+

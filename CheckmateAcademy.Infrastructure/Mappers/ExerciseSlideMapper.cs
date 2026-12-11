@@ -1,41 +1,56 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
+using CheckmateAcademy.Application.Interfaces.ChessEngine;
 using CheckmateAcademy.Domain.Entities;
 
-namespace CheckmateAcademy.Infrastructure.Mappers
+namespace CheckmateAcademy.Infrastructure.Mappers;
+
+public static class ExerciseSlideMapper
 {
-    public static class ExerciseSlideMapper
+    public static LessonSlideData ToData(
+        ExerciseSlide slide,
+        IFenConverter fenConverter,
+        ISanConverter sanConverter)
     {
-        public static LessonSlideData ToData(ExerciseSlide slide)
+        ArgumentNullException.ThrowIfNull(slide);
+
+        return new LessonSlideData
         {
-            ArgumentNullException.ThrowIfNull(slide);
+            Title = slide.Title,
+            Order = slide.Order,
+            CreatedAt = slide.CreatedAt,
+            SlideContentData = null,
+            ExerciseData = ExerciseMapper.ToData(
+                slide.Exercise,
+                fenConverter,
+                sanConverter)
+        };
+    }
 
-            return new LessonSlideData(
-                slide.Title,
-                slide.Order,
-                slide.CreatedAt,
-                null,
-                ExerciseMapper.ToData(slide.Exercise));
-        }
+    public static ExerciseSlide ToDomain(
+        LessonSlideData data,
+        IFenConverter fenConverter,
+        ISanParser sanParser)
+    {
+        ArgumentNullException.ThrowIfNull(data);
 
-        public static ExerciseSlide ToDomain(LessonSlideData data)
-        {
-            ArgumentNullException.ThrowIfNull(data);
+        if (data.ExerciseData is null)
+            throw new ArgumentException(
+                "ExerciseData cannot be null.",
+                nameof(data));
 
-            if (data.ExerciseData is null)
-                throw new ArgumentException(
-                    "ExerciseData cannot be null.",
-                    nameof(data));
+        if (data.SlideContentData is not null)
+            throw new ArgumentException(
+                "Exercise slide cannot contain content slide data.",
+                nameof(data));
 
-            if (data.SlideContentData is not null)
-                throw new ArgumentException(
-                    "Exercise slide cannot contain content slide data.",
-                    nameof(data));
-
-            return new ExerciseSlide(
-                data.Title,
-                data.Order,
-                data.CreatedAt,
-                ExerciseMapper.ToDomain(data.ExerciseData));
-        }
+        return new ExerciseSlide(
+            data.Title,
+            data.Order,
+            data.CreatedAt,
+            ExerciseMapper.ToDomain(
+                data.ExerciseData,
+                fenConverter,
+                sanParser));
     }
 }

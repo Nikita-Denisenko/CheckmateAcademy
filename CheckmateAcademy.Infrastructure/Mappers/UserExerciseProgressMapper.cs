@@ -1,5 +1,4 @@
-﻿
-using CheckmateAcademy.Application.DataModels;
+﻿using CheckmateAcademy.Application.DataModels;
 using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Domain.Entities.Chess;
 using CheckmateAcademy.Domain.Enums;
@@ -53,8 +52,8 @@ public static class UserExerciseProgressMapper
             },
 
             LastMoveSan = null,
-
             AttemptsCount = progress.AttemptsCount,
+            CurrentMoveIndex = progress.CurrentMoveIndex,
             Status = progress.Status.ToString(),
             StartedAt = progress.StartedAt,
             CompletedAt = progress.CompletedAt
@@ -146,6 +145,7 @@ public static class UserExerciseProgressMapper
             data.AttemptsCount,
             status,
             data.StartedAt,
-            data.CompletedAt);
+            data.CompletedAt,
+            data.CurrentMoveIndex);
     }
 }

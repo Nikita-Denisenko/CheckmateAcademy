@@ -1,38 +1,38 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
 using CheckmateAcademy.Domain.Entities;
 
-namespace CheckmateAcademy.Infrastructure.Mappers
+namespace CheckmateAcademy.Infrastructure.Mappers;
+
+public static class ContentSlideMapper
 {
-    public static class ContentSlideMapper
+    public static LessonSlideData ToData(ContentSlide slide)
     {
-        public static LessonSlideData ToData(ContentSlide slide)
+        ArgumentNullException.ThrowIfNull(slide);
+
+        return new LessonSlideData
         {
-            ArgumentNullException.ThrowIfNull(slide);
+            Title = slide.Title,
+            Order = slide.Order,
+            CreatedAt = slide.CreatedAt,
+            SlideContentData = SlideContentMapper.ToData(slide.Content),
+            ExerciseData = null
+        };
+    }
 
-            return new LessonSlideData(
-                slide.Title,
-                slide.Order,
-                slide.CreatedAt,
-                SlideContentMapper.ToData(slide.Content),
-                null
-            );
-        }
+    public static ContentSlide ToDomain(LessonSlideData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
 
-        public static ContentSlide ToDomain(LessonSlideData data)
-        {
-            ArgumentNullException.ThrowIfNull(data);
+        if (data.SlideContentData is null || data.ExerciseData is not null)
+            throw new ArgumentException(
+                "Invalid data for content slide.",
+                nameof(data));
 
-            if (data.SlideContentData is null || data.ExerciseData is not null)
-                throw new ArgumentException(
-                    "Invalid data for content slide.",
-                    nameof(data));
-
-            return new ContentSlide(
-                data.Title,
-                data.Order,
-                data.CreatedAt,
-                SlideContentMapper.ToDomain(data.SlideContentData)
-            );
-        }
+        return new ContentSlide(
+            data.Title,
+            data.Order,
+            data.CreatedAt,
+            SlideContentMapper.ToDomain(data.SlideContentData));
     }
 }

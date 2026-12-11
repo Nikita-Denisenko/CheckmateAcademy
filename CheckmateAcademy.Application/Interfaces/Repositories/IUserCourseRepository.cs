@@ -1,13 +1,23 @@
 ﻿using CheckmateAcademy.Domain.Entities;
 
-namespace CheckmateAcademy.Application.Interfaces.Repositories
+namespace CheckmateAcademy.Application.Interfaces.Repositories;
+
+public interface IUserCourseRepository
 {
-    public interface IUserCourseRepository
-    {
-        public Task CreateUserCourseAsync(UserCourse userCourse, CancellationToken ct);
-        public Task<UserCourse?> GetUserCourseAsync(int userId, int courseId, CancellationToken ct);
-        public Task<List<UserCourse>> GetAllUserCoursesAsync(CancellationToken ct);
-        public Task UpdateUserCourseAsync(UserCourse userCourse, CancellationToken ct);
-        public Task DeleteUserCourseAsync(int userId, int courseId, CancellationToken ct);
-    }
+    Task CreateUserCourseAsync(UserCourse userCourse, CancellationToken ct);
+
+    Task<UserCourse?> GetUserCourseAsync(
+        int userId,
+        int courseId,
+        CancellationToken ct);
+
+    Task<List<UserCourse>> GetAllUserCoursesAsync(CancellationToken ct);
+
+    Task UpdateUserCourseAsync(UserCourse userCourse, CancellationToken ct);
+
+    Task DeleteUserCourseAsync(
+        int userId,
+        int courseId,
+        CancellationToken ct);
 }
+

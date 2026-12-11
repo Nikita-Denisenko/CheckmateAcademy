@@ -1,119 +1,190 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
+using CheckmateAcademy.Application.Interfaces.ChessEngine;
 using CheckmateAcademy.Application.Interfaces.Repositories;
 using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Infrastructure.Configuration;
 using CheckmateAcademy.Infrastructure.Mappers;
 using System.Text.Json;
 
-namespace CheckmateAcademy.Infrastructure.Repositories
+namespace CheckmateAcademy.Infrastructure.Repositories;
+
+public class LessonRepository : ILessonRepository
 {
-    public class LessonRepository : ILessonRepository
+    private readonly StorageOptions _storageOptions;
+    private readonly IFenConverter _fenConverter;
+    private readonly ISanConverter _sanConverter;
+    private readonly ISanParser _sanParser;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        private readonly StorageOptions _storageOptions;
+        PropertyNameCaseInsensitive = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = true
+    };
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNameCaseInsensitive = true,
-            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            WriteIndented = true
-        };
+    public LessonRepository(
+        StorageOptions storageOptions,
+        IFenConverter fenConverter,
+        ISanConverter sanConverter,
+        ISanParser sanParser)
+    {
+        _storageOptions = storageOptions
+            ?? throw new ArgumentNullException(nameof(storageOptions));
+        _fenConverter = fenConverter
+            ?? throw new ArgumentNullException(nameof(fenConverter));
+        _sanConverter = sanConverter
+            ?? throw new ArgumentNullException(nameof(sanConverter));
+        _sanParser = sanParser
+            ?? throw new ArgumentNullException(nameof(sanParser));
+    }
 
-        public LessonRepository(StorageOptions storageOptions)
-        {
-            _storageOptions = storageOptions
-                ?? throw new ArgumentNullException(nameof(storageOptions));
-        }
+    public async Task CreateLessonAsync(
+        Lesson lesson,
+        int courseId,
+        CancellationToken ct)
+    {
+        var lessons = await ReadLessonDataAsync(ct);
 
-        public async Task CreateLessonAsync(Lesson lesson, int courseId, CancellationToken ct)
-        {
-            var lessons = await GetAllLessonsAsync(ct);
-            lessons.Add(lesson);
-            await WriteLessonsAsync(lessons, courseId, ct);
-        }
+        lessons.Add(LessonMapper.ToData(
+            lesson,
+            courseId,
+            _fenConverter,
+            _sanConverter));
 
-        public async Task DeleteLessonAsync(int id, int courseId, CancellationToken ct)
-        {
-            var lessons = await GetAllLessonsAsync(ct);
+        await WriteLessonDataAsync(lessons, ct);
+    }
 
-            var lesson = lessons.FirstOrDefault(l => l.Id == id)
-                ?? throw new InvalidOperationException("Lesson not found");
+    public async Task DeleteLessonAsync(
+        int id,
+        int courseId,
+        CancellationToken ct)
+    {
+        var lessons = await ReadLessonDataAsync(ct);
 
-            lessons.Remove(lesson);
+        var lesson = lessons.FirstOrDefault(
+            l => l.Id == id && l.CourseId == courseId);
 
-            await WriteLessonsAsync(lessons, courseId, ct);
-        }
+        if (lesson is null)
+            return;
 
-        public async Task<List<Lesson>> GetAllLessonsAsync(CancellationToken ct)
-        {
-            EnsureFileExists();
+        lessons.Remove(lesson);
 
-            var json = await File.ReadAllTextAsync(
-                _storageOptions.LessonsFilePath,
-                ct);
+        await WriteLessonDataAsync(lessons, ct);
+    }
 
-            var lessonsData = JsonSerializer.Deserialize<List<LessonData>>(
-                json,
-                JsonOptions) ?? [];
+    public async Task<List<Lesson>> GetAllLessonsAsync(
+        CancellationToken ct)
+    {
+        var lessonsData = await ReadLessonDataAsync(ct);
 
-            return lessonsData
-                .Select(LessonMapper.ToDomain)
-                .ToList();
-        }
+        return lessonsData
+            .Select(data => LessonMapper.ToDomain(
+                data,
+                _fenConverter,
+                _sanParser))
+            .ToList();
+    }
 
-        public async Task<Lesson?> GetLessonByIdAsync(int id, CancellationToken ct)
-        {
-            var lessons = await GetAllLessonsAsync(ct);
+    public async Task<List<Lesson>> GetLessonsByCourseIdAsync(
+        int courseId,
+        CancellationToken ct)
+    {
+        var lessonsData = await ReadLessonDataAsync(ct);
 
-            return lessons.FirstOrDefault(l => l.Id == id);
-        }
+        return lessonsData
+            .Where(l => l.CourseId == courseId)
+            .Select(data => LessonMapper.ToDomain(
+                data,
+                _fenConverter,
+                _sanParser))
+            .ToList();
+    }
 
-        public async Task UpdateLessonAsync(Lesson lesson, int courseId, CancellationToken ct)
-        {
-            var lessons = await GetAllLessonsAsync(ct);
+    public async Task<Lesson?> GetLessonByIdAsync(
+        int id,
+        CancellationToken ct)
+    {
+        var lessonsData = await ReadLessonDataAsync(ct);
 
-            var index = lessons.FindIndex(l => l.Id == lesson.Id);
+        var lessonData = lessonsData.FirstOrDefault(l => l.Id == id);
 
-            if (index == -1)
-                throw new InvalidOperationException("Lesson not found");
+        return lessonData is null
+            ? null
+            : LessonMapper.ToDomain(
+                lessonData,
+                _fenConverter,
+                _sanParser);
+    }
 
-            lessons[index] = lesson;
+    public async Task UpdateLessonAsync(
+        Lesson lesson,
+        int courseId,
+        CancellationToken ct)
+    {
+        var lessons = await ReadLessonDataAsync(ct);
 
-            await WriteLessonsAsync(lessons, courseId, ct);
-        }
+        var index = lessons.FindIndex(
+            l => l.Id == lesson.Id && l.CourseId == courseId);
 
-        private async Task WriteLessonsAsync(
-            IEnumerable<Lesson> lessons,
-            int courseId,
-            CancellationToken ct)
-        {
-            var lessonsData = lessons
-                .Select(lesson => LessonMapper.ToData(lesson, courseId))
-                .ToList();
+        if (index == -1)
+            throw new InvalidOperationException("Lesson not found");
 
-            var json = JsonSerializer.Serialize(lessonsData, JsonOptions);
+        lessons[index] = LessonMapper.ToData(
+            lesson,
+            courseId,
+            _fenConverter,
+            _sanConverter);
 
-            await File.WriteAllTextAsync(
-                _storageOptions.LessonsFilePath,
-                json,
-                ct);
-        }
+        await WriteLessonDataAsync(lessons, ct);
+    }
 
-        private void EnsureFileExists()
-        {
-            var filePath = _storageOptions.LessonsFilePath;
-            var directory = Path.GetDirectoryName(filePath);
+    public async Task<int> GetNextIdAsync(
+        CancellationToken ct)
+    {
+        var lessons = await ReadLessonDataAsync(ct);
 
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+        return lessons.Count == 0
+            ? 1
+            : checked(lessons.Max(l => l.Id) + 1);
+    }
 
-            if (!File.Exists(filePath))
-                File.WriteAllText(filePath, "[]");
-        }
+    private async Task<List<LessonData>> ReadLessonDataAsync(
+        CancellationToken ct)
+    {
+        EnsureFileExists();
 
-        public async Task<int> GetNextIdAsync(CancellationToken ct)
-        {
-            var entities = await GetAllLessonsAsync(ct);
-            return entities.Count == 0 ? 1 : checked(entities.Max(x => x.Id) + 1);
-        }
+        var json = await File.ReadAllTextAsync(
+            _storageOptions.LessonsFilePath,
+            ct);
+
+        return JsonSerializer.Deserialize<List<LessonData>>(
+            json,
+            JsonOptions) ?? [];
+    }
+
+    private async Task WriteLessonDataAsync(
+        List<LessonData> lessons,
+        CancellationToken ct)
+    {
+        var json = JsonSerializer.Serialize(lessons, JsonOptions);
+
+        await File.WriteAllTextAsync(
+            _storageOptions.LessonsFilePath,
+            json,
+            ct);
+    }
+
+    private void EnsureFileExists()
+    {
+        var filePath = _storageOptions.LessonsFilePath;
+        var directory = Path.GetDirectoryName(filePath);
+
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        if (!File.Exists(filePath))
+            File.WriteAllText(filePath, "[]");
     }
 }
+

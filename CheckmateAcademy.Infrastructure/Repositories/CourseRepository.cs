@@ -5,127 +5,152 @@ using CheckmateAcademy.Infrastructure.Configuration;
 using CheckmateAcademy.Infrastructure.Mappers;
 using System.Text.Json;
 
-namespace CheckmateAcademy.Infrastructure.Repositories
+namespace CheckmateAcademy.Infrastructure.Repositories;
+
+public class CourseRepository : ICourseRepository
 {
-    public class CourseRepository : ICourseRepository
+    private readonly StorageOptions _storageOptions;
+    private readonly ILessonRepository _lessonRepository;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        private readonly StorageOptions _storageOptions;
+        PropertyNameCaseInsensitive = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = true
+    };
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
+    public CourseRepository(
+        StorageOptions storageOptions,
+        ILessonRepository lessonRepository)
+    {
+        _storageOptions = storageOptions
+            ?? throw new ArgumentNullException(nameof(storageOptions));
+        _lessonRepository = lessonRepository
+            ?? throw new ArgumentNullException(nameof(lessonRepository));
+    }
+
+    public async Task CreateCourseAsync(
+        Course course,
+        CancellationToken ct)
+    {
+        var courses = await ReadCourseDataAsync(ct);
+
+        courses.Add(CourseMapper.ToData(course));
+
+        await WriteCourseDataAsync(courses, ct);
+    }
+
+    public async Task DeleteCourseAsync(
+        int id,
+        CancellationToken ct)
+    {
+        var courses = await ReadCourseDataAsync(ct);
+
+        var removedCount = courses.RemoveAll(c => c.Id == id);
+
+        if (removedCount == 0)
+            return;
+
+        await WriteCourseDataAsync(courses, ct);
+    }
+
+    public async Task<List<Course>> GetAllCoursesAsync(
+        CancellationToken ct)
+    {
+        var coursesData = await ReadCourseDataAsync(ct);
+        var courses = new List<Course>(coursesData.Count);
+
+        foreach (var courseData in coursesData)
         {
-            PropertyNameCaseInsensitive = true,
-            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            WriteIndented = true
-        };
-
-        public CourseRepository(StorageOptions storageOptions)
-        {
-            _storageOptions = storageOptions
-                ?? throw new ArgumentNullException(nameof(storageOptions));
-        }
-
-        public async Task CreateCourseAsync(
-            Course course,
-            CancellationToken ct)
-        {
-            var courses = await GetAllCoursesAsync(ct);
-
-            courses.Add(course);
-
-            await WriteCoursesAsync(courses, ct);
-        }
-
-        public async Task DeleteCourseAsync(
-            int id,
-            CancellationToken ct)
-        {
-            var courses = await GetAllCoursesAsync(ct);
-
-            var removedCount = courses.RemoveAll(c => c.Id == id);
-
-            if (removedCount == 0)
-                return;
-
-            await WriteCoursesAsync(courses, ct);
-        }
-
-        public async Task<List<Course>> GetAllCoursesAsync(
-            CancellationToken ct)
-        {
-            EnsureFileExists();
-
-            var json = await File.ReadAllTextAsync(
-                _storageOptions.CoursesFilePath,
+            var lessons = await _lessonRepository.GetLessonsByCourseIdAsync(
+                courseData.Id,
                 ct);
 
-            var coursesData = JsonSerializer.Deserialize<List<CourseData>>(
-                json,
-                JsonOptions) ?? [];
-
-            return coursesData
-                .Select(cd => CourseMapper.ToDomain(cd))
-                .ToList();
+            courses.Add(CourseMapper.ToDomain(courseData, lessons));
         }
 
-        public async Task<Course?> GetCourseByIdAsync(
-            int id,
-            CancellationToken ct)
-        {
-            var courses = await GetAllCoursesAsync(ct);
+        return courses;
+    }
 
-            return courses.FirstOrDefault(c => c.Id == id);
-        }
+    public async Task<Course?> GetCourseByIdAsync(
+        int id,
+        CancellationToken ct)
+    {
+        var coursesData = await ReadCourseDataAsync(ct);
 
-        public async Task UpdateCourseAsync(
-            Course course,
-            CancellationToken ct)
-        {
-            var courses = await GetAllCoursesAsync(ct);
+        var courseData = coursesData.FirstOrDefault(c => c.Id == id);
 
-            var index = courses.FindIndex(c => c.Id == course.Id);
+        if (courseData is null)
+            return null;
 
-            if (index == -1)
-                return;
+        var lessons = await _lessonRepository.GetLessonsByCourseIdAsync(
+            id,
+            ct);
 
-            courses[index] = course;
+        return CourseMapper.ToDomain(courseData, lessons);
+    }
 
-            await WriteCoursesAsync(courses, ct);
-        }
+    public async Task UpdateCourseAsync(
+        Course course,
+        CancellationToken ct)
+    {
+        var courses = await ReadCourseDataAsync(ct);
 
-        private async Task WriteCoursesAsync(
-            IEnumerable<Course> courses,
-            CancellationToken ct)
-        {
-            var coursesData = courses
-                .Select(CourseMapper.ToData)
-                .ToList();
+        var index = courses.FindIndex(c => c.Id == course.Id);
 
-            var json = JsonSerializer.Serialize(coursesData, JsonOptions);
+        if (index == -1)
+            return;
 
-            await File.WriteAllTextAsync(
-                _storageOptions.CoursesFilePath,
-                json,
-                ct);
-        }
+        courses[index] = CourseMapper.ToData(course);
 
-        private void EnsureFileExists()
-        {
-            var filePath = _storageOptions.CoursesFilePath;
-            var directory = Path.GetDirectoryName(filePath);
+        await WriteCourseDataAsync(courses, ct);
+    }
 
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+    public async Task<int> GetNextIdAsync(
+        CancellationToken ct)
+    {
+        var courses = await ReadCourseDataAsync(ct);
 
-            if (!File.Exists(filePath))
-            {
-                File.WriteAllText(filePath, "[]");
-            }
-        }
+        return courses.Count == 0
+            ? 1
+            : checked(courses.Max(c => c.Id) + 1);
+    }
 
-        public async Task<int> GetNextIdAsync(CancellationToken ct)
-        {
-            var entities = await GetAllCoursesAsync(ct);
-            return entities.Count == 0 ? 1 : checked(entities.Max(x => x.Id) + 1);
-        }
+    private async Task<List<CourseData>> ReadCourseDataAsync(
+        CancellationToken ct)
+    {
+        EnsureFileExists();
+
+        var json = await File.ReadAllTextAsync(
+            _storageOptions.CoursesFilePath,
+            ct);
+
+        return JsonSerializer.Deserialize<List<CourseData>>(
+            json,
+            JsonOptions) ?? [];
+    }
+
+    private async Task WriteCourseDataAsync(
+        List<CourseData> courses,
+        CancellationToken ct)
+    {
+        var json = JsonSerializer.Serialize(courses, JsonOptions);
+
+        await File.WriteAllTextAsync(
+            _storageOptions.CoursesFilePath,
+            json,
+            ct);
+    }
+
+    private void EnsureFileExists()
+    {
+        var filePath = _storageOptions.CoursesFilePath;
+        var directory = Path.GetDirectoryName(filePath);
+
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        if (!File.Exists(filePath))
+            File.WriteAllText(filePath, "[]");
     }
 }

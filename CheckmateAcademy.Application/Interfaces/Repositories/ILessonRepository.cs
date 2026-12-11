@@ -10,5 +10,8 @@ namespace CheckmateAcademy.Application.Interfaces.Repositories
         public Task UpdateLessonAsync(Lesson lesson, int courseId, CancellationToken ct);
         public Task DeleteLessonAsync(int id, int courseId, CancellationToken ct);
         public Task<int> GetNextIdAsync(CancellationToken ct);
+        Task<List<Lesson>> GetLessonsByCourseIdAsync(
+            int courseId,
+            CancellationToken ct);
     }
 }

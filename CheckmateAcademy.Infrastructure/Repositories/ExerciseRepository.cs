@@ -1,122 +1,150 @@
-﻿using CheckmateAcademy.Application.DataModels;
+﻿
+using CheckmateAcademy.Application.DataModels;
+using CheckmateAcademy.Application.Interfaces.ChessEngine;
 using CheckmateAcademy.Application.Interfaces.Repositories;
 using CheckmateAcademy.Domain.Entities;
 using CheckmateAcademy.Infrastructure.Configuration;
 using CheckmateAcademy.Infrastructure.Mappers;
 using System.Text.Json;
 
-namespace CheckmateAcademy.Infrastructure.Repositories
+namespace CheckmateAcademy.Infrastructure.Repositories;
+
+public class ExerciseRepository : IExerciseRepository
 {
-    public class ExerciseRepository : IExerciseRepository
+    private readonly StorageOptions _storageOptions;
+    private readonly IFenConverter _fenConverter;
+    private readonly ISanConverter _sanConverter;
+    private readonly ISanParser _sanParser;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        private readonly StorageOptions _storageOptions;
+        PropertyNameCaseInsensitive = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = true
+    };
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNameCaseInsensitive = true,
-            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            WriteIndented = true
-        };
+    public ExerciseRepository(
+        StorageOptions storageOptions,
+        IFenConverter fenConverter,
+        ISanConverter sanConverter,
+        ISanParser sanParser)
+    {
+        _storageOptions = storageOptions
+            ?? throw new ArgumentNullException(nameof(storageOptions));
 
-        public ExerciseRepository(StorageOptions storageOptions)
-        {
-            _storageOptions = storageOptions
-                ?? throw new ArgumentNullException(nameof(storageOptions));
-        }
+        _fenConverter = fenConverter
+            ?? throw new ArgumentNullException(nameof(fenConverter));
 
-        public async Task CreateExerciseAsync(Exercise exercise, CancellationToken ct)
-        {
-            var exercises = await GetAllExercisesAsync(ct);
+        _sanConverter = sanConverter
+            ?? throw new ArgumentNullException(nameof(sanConverter));
 
-            exercises.Add(exercise);
+        _sanParser = sanParser
+            ?? throw new ArgumentNullException(nameof(sanParser));
+    }
 
-            await WriteExercisesAsync(exercises, ct);
-        }
+    public async Task CreateExerciseAsync(Exercise exercise, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(exercise);
 
-        public async Task DeleteExerciseAsync(int id, CancellationToken ct)
-        {
-            var exercises = await GetAllExercisesAsync(ct);
+        var exercises = await GetAllExercisesAsync(ct);
 
-            var exercise = exercises.FirstOrDefault(e => e.Id == id)
-                ?? throw new InvalidOperationException("Exercise not found");
+        exercises.Add(exercise);
 
-            exercises.Remove(exercise);
+        await WriteExercisesAsync(exercises, ct);
+    }
 
-            await WriteExercisesAsync(exercises, ct);
-        }
+    public async Task DeleteExerciseAsync(int id, CancellationToken ct)
+    {
+        var exercises = await GetAllExercisesAsync(ct);
 
-        public async Task<List<Exercise>> GetAllExercisesAsync(CancellationToken ct)
-        {
-            EnsureFileExists();
+        var exercise = exercises.FirstOrDefault(e => e.Id == id)
+            ?? throw new InvalidOperationException("Exercise not found");
 
-            var json = await File.ReadAllTextAsync(
-                _storageOptions.ExercisesFilePath,
-                ct);
+        exercises.Remove(exercise);
 
-            var exercisesData = JsonSerializer.Deserialize<List<ExerciseData>>(
-                json,
-                JsonOptions) ?? [];
+        await WriteExercisesAsync(exercises, ct);
+    }
 
-            return exercisesData
-                .Select(ExerciseMapper.ToDomain)
-                .ToList();
-        }
+    public async Task<List<Exercise>> GetAllExercisesAsync(CancellationToken ct)
+    {
+        EnsureFileExists();
 
-        public async Task<Exercise?> GetExerciseByIdAsync(int id, CancellationToken ct)
-        {
-            var exercises = await GetAllExercisesAsync(ct);
+        var json = await File.ReadAllTextAsync(
+            _storageOptions.ExercisesFilePath,
+            ct);
 
-            return exercises.FirstOrDefault(e => e.Id == id);
-        }
+        var exercisesData = JsonSerializer.Deserialize<List<ExerciseData>>(
+            json,
+            JsonOptions) ?? [];
 
-        public async Task UpdateExerciseAsync(Exercise exercise, CancellationToken ct)
-        {
-            var exercises = await GetAllExercisesAsync(ct);
+        return exercisesData
+            .Select(data => ExerciseMapper.ToDomain(
+                data,
+                _fenConverter,
+                _sanParser))
+            .ToList();
+    }
 
-            var index = exercises.FindIndex(e => e.Id == exercise.Id);
+    public async Task<Exercise?> GetExerciseByIdAsync(int id, CancellationToken ct)
+    {
+        var exercises = await GetAllExercisesAsync(ct);
 
-            if (index == -1)
-                throw new InvalidOperationException("Exercise not found");
+        return exercises.FirstOrDefault(e => e.Id == id);
+    }
 
-            exercises[index] = exercise;
+    public async Task UpdateExerciseAsync(Exercise exercise, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(exercise);
 
-            await WriteExercisesAsync(exercises, ct);
-        }
+        var exercises = await GetAllExercisesAsync(ct);
 
-        private async Task WriteExercisesAsync(
-            IEnumerable<Exercise> exercises,
-            CancellationToken ct)
-        {
-            var exercisesData = exercises
-                .Select(ExerciseMapper.ToData)
-                .ToList();
+        var index = exercises.FindIndex(e => e.Id == exercise.Id);
 
-            var json = JsonSerializer.Serialize(exercisesData, JsonOptions);
+        if (index == -1)
+            throw new InvalidOperationException("Exercise not found");
 
-            await File.WriteAllTextAsync(
-                _storageOptions.ExercisesFilePath,
-                json,
-                ct);
-        }
+        exercises[index] = exercise;
 
-        private void EnsureFileExists()
-        {
-            var filePath = _storageOptions.ExercisesFilePath;
-            var directory = Path.GetDirectoryName(filePath);
+        await WriteExercisesAsync(exercises, ct);
+    }
 
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
+    public async Task<int> GetNextIdAsync(CancellationToken ct)
+    {
+        var exercises = await GetAllExercisesAsync(ct);
 
-            if (!File.Exists(filePath))
-            {
-                File.WriteAllText(filePath, "[]");
-            }
-        }
+        return exercises.Count == 0
+            ? 1
+            : checked(exercises.Max(e => e.Id) + 1);
+    }
 
-        public async Task<int> GetNextIdAsync(CancellationToken ct)
-        {
-            var entities = await GetAllExercisesAsync(ct);
-            return entities.Count == 0 ? 1 : checked(entities.Max(x => x.Id) + 1);
-        }
+    private async Task WriteExercisesAsync(
+        IEnumerable<Exercise> exercises,
+        CancellationToken ct)
+    {
+        var exercisesData = exercises
+            .Select(exercise => ExerciseMapper.ToData(
+                exercise,
+                _fenConverter,
+                _sanConverter))
+            .ToList();
+
+        var json = JsonSerializer.Serialize(exercisesData, JsonOptions);
+
+        await File.WriteAllTextAsync(
+            _storageOptions.ExercisesFilePath,
+            json,
+            ct);
+    }
+
+    private void EnsureFileExists()
+    {
+        var filePath = _storageOptions.ExercisesFilePath;
+        var directory = Path.GetDirectoryName(filePath);
+
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        if (!File.Exists(filePath))
+            File.WriteAllText(filePath, "[]");
     }
 }

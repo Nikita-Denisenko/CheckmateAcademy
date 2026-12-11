@@ -1,25 +1,24 @@
-﻿namespace CheckmateAcademy.Application.DataModels
-{
-    public record LessonProgressData
-    {
-        public int LessonId { get; }
-        public int ReceivedPoints { get; }
-        public int TotalPoints { get; }
-        public int CompletedSlides { get; }
-        public int TotalSlides { get; }
+﻿namespace CheckmateAcademy.Application.DataModels;
 
-        public LessonProgressData(
-            int lessonId, 
-            int receivedPoints, 
-            int totalPoints, 
-            int completedSlides, 
-            int totalSlides)
-        {
-            LessonId = lessonId;
-            ReceivedPoints = receivedPoints;
-            TotalPoints = totalPoints;
-            CompletedSlides = completedSlides;
-            TotalSlides = totalSlides;
-        }
+public record LessonProgressData
+{
+    public int LessonId { get; init; }
+    public int ReceivedPoints { get; init; }
+    public int TotalPoints { get; init; }
+    public int CompletedSlides { get; init; }
+    public int TotalSlides { get; init; }
+
+    public LessonProgressData(
+        int lessonId,
+        int receivedPoints,
+        int totalPoints,
+        int completedSlides,
+        int totalSlides)
+    {
+        LessonId = lessonId;
+        ReceivedPoints = receivedPoints;
+        TotalPoints = totalPoints;
+        CompletedSlides = completedSlides;
+        TotalSlides = totalSlides;
     }
 }
